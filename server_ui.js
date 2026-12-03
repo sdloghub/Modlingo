@@ -24,7 +24,7 @@
   }
   $('libraries').hidden = true;
   $('libraries').previousElementSibling.hidden = true;
-  $('api_key').previousElementSibling.textContent = 'API Key（仅用于本次请求）';
+  $('api_key').previousElementSibling.innerHTML = 'API Key（本站不保存 api key 为了安全 最好使用<span style="color:#c62828">一次性</span> APIKey！）';
   $('api_key').placeholder = '填写密钥后读取模型或翻译';
 
   const configFields = ['api_format', 'base_url', 'model', 'batch_size', 'concurrency'];
