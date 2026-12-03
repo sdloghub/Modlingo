@@ -129,6 +129,99 @@ def valid_translation(original, translated, language=None):
             and (is_token_only(original) or bool(re.search(target_pattern(language), translated)))
             and Counter(TOKENS.findall(original)) == Counter(TOKENS.findall(output_text(translated))))
 
+API_FORMATS = ('openai', 'responses', 'anthropic')
+
+
+class ProviderError(RuntimeError):
+    def __init__(self, status_code):
+        self.status_code = status_code
+        super().__init__(f'模型服务返回 HTTP {status_code}')
+
+
+def provider_json(config, endpoint, payload=None, timeout=20):
+    import http.client
+    import socket
+    from urllib.parse import urlsplit
+
+    url = urlsplit(config['base_url'].rstrip('/'))
+    if url.scheme not in ('http', 'https') or not url.hostname or url.username or url.password or url.query or url.fragment:
+        raise ValueError('API 地址无效')
+    headers = {'Accept': 'application/json'}
+    if config.get('api_format') == 'anthropic':
+        headers.update({'x-api-key': config['api_key'], 'anthropic-version': '2023-06-01'})
+    else:
+        headers['Authorization'] = 'Bearer ' + config['api_key']
+    if payload is not None:
+        headers['Content-Type'] = 'application/json'
+
+    address = config.get('_api_address')
+
+    class PinnedHTTPSConnection(http.client.HTTPSConnection):
+        def connect(self):
+            # Connect to the validated address while keeping hostname-based TLS verification.
+            raw = socket.create_connection((address, self.port), self.timeout)
+            try:
+                self.sock = self._context.wrap_socket(raw, server_hostname=self.host)
+            except BaseException:
+                raw.close()
+                raise
+
+    if address and url.scheme != 'https':
+        raise ValueError('网页版 API 地址必须使用 HTTPS')
+    connection_type = (PinnedHTTPSConnection if address else http.client.HTTPSConnection) if url.scheme == 'https' else http.client.HTTPConnection
+    conn = connection_type(url.hostname, url.port, timeout=timeout)
+    try:
+        conn.request('POST' if payload is not None else 'GET', url.path + '/' + endpoint,
+                     body=json.dumps(payload).encode() if payload is not None else None, headers=headers)
+        response = conn.getresponse()
+        if response.status != 200:
+            raise ProviderError(response.status)
+        raw = response.read(2 * 1024 * 1024 + 1)
+        if len(raw) > 2 * 1024 * 1024:
+            raise ValueError('模型服务返回内容过大')
+        return json.loads(raw)
+    finally:
+        conn.close()
+
+
+def list_models(config):
+    models = provider_json(config, 'models').get('data', [])
+    return sorted({row['id'] for row in models if isinstance(row, dict)
+                   and isinstance(row.get('id'), str) and 0 < len(row['id']) <= 120})[:1000]
+
+
+def text_completion(config, timeout=90, max_retries=0):
+    api_format = config.get('api_format', 'openai')
+    if api_format == 'openai' and not config.get('_api_address'):
+        load_sdk()
+        client = OpenAI(api_key=config['api_key'], base_url=config.get('base_url', 'https://api.deepseek.com'),
+                        timeout=timeout, max_retries=max_retries)
+
+    def complete(model, messages, max_tokens=None):
+        if api_format == 'anthropic':
+            payload = {'model': model, 'max_tokens': max_tokens or 8192,
+                       'system': '\n'.join(m['content'] for m in messages if m['role'] == 'system'),
+                       'messages': [m for m in messages if m['role'] != 'system']}
+            result = provider_json(config, 'messages', payload, timeout)
+            return ''.join(b['text'] for b in result['content'] if b['type'] == 'text')
+        if api_format == 'responses':
+            payload = {'model': model, 'input': messages, 'store': False}
+            if max_tokens:
+                payload['max_output_tokens'] = max_tokens
+            result = provider_json(config, 'responses', payload, timeout)
+            return ''.join(b['text'] for item in result['output'] if item['type'] == 'message'
+                           for b in item['content'] if b['type'] == 'output_text')
+        options = {'model': model, 'messages': messages}
+        if max_tokens:
+            options['max_tokens'] = max_tokens
+        if config.get('_api_address'):
+            result = provider_json(config, 'chat/completions', options, timeout)
+            return result['choices'][0]['message']['content']
+        return client.chat.completions.create(**options).choices[0].message.content
+
+    return complete
+
+
 def request_deepseek_batch(tran, game, al_cnt, all_len, batch_size=25, pool_size=40, config=None, progress=None, glossary=None):
     """返回与输入顺序一致的 {text, success, error}；失败项保留原文。"""
     if batch_size < 1 or pool_size < 1:
@@ -153,9 +246,7 @@ def request_deepseek_batch(tran, game, al_cnt, all_len, batch_size=25, pool_size
     api_key = config.get("api_key") or os.environ.get("DEEPSEEK_API_KEY")
     if not api_key:
         raise RuntimeError("请在设置中填写 API Key")
-    load_sdk()
-    client = OpenAI(api_key=api_key, base_url=config.get("base_url", "https://api.deepseek.com"),
-                    timeout=90, max_retries=0)
+    complete = text_completion({**config, 'api_key': api_key})
     model = config.get("model", "deepseek-chat")
     language = config.get('target_language', 'zh-CN')
     rule = findrule(game, language)
@@ -174,14 +265,13 @@ def request_deepseek_batch(tran, game, al_cnt, all_len, batch_size=25, pool_size
         # SDK 重试关闭，由这里控制：首次请求加最多三次临时错误重试。
         for attempt in range(4):
             try:
-                response = client.chat.completions.create(
+                content = complete(
                     model=model,
                     messages=[{"role": "system", "content": rule + extra_rule + (
                         '\n本条中的 ⟦WT…⟧ 是程序保护的游戏标记。必须逐字保留每个占位符各一次，'
                         '不要翻译、删除、复制或修复它们。仅翻译其余正文，仅返回译文。' if protected else '')},
                               {"role": "user", "content": text}],
                 )
-                content = response.choices[0].message.content
                 if not isinstance(content, str) or not content.strip():
                     raise ValueError("模型返回空文本")
                 if game == 'hoi4':
@@ -191,7 +281,7 @@ def request_deepseek_batch(tran, game, al_cnt, all_len, batch_size=25, pool_size
                 raise
             except Exception as error:
                 status = getattr(error, "status_code", None)
-                transient = isinstance(error, (APIConnectionError, APITimeoutError)) or status in (408, 409, 429) or (isinstance(status, int) and status >= 500)
+                transient = isinstance(error, (APIConnectionError, APITimeoutError, OSError)) or status in (408, 409, 429) or (isinstance(status, int) and status >= 500)
                 if not transient or attempt == 3:
                     raise
                 time.sleep(2 ** attempt)

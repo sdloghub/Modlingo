@@ -31,7 +31,7 @@ def forget_saved_keys(service):
 
 def workspace(handler):
     root = handler.server.service
-    if not getattr(root, 'server_mode', False) or handler.is_dev_logged_in():
+    if not getattr(root, 'server_mode', False) or handler.developer_enabled():
         return root
     if hasattr(handler, '_visitor_service'):
         return handler._visitor_service
@@ -67,16 +67,20 @@ def workspace(handler):
         return service
 
 
-def transient_config(service, body):
+def transient_config(service, body, require_model=True):
     """Never pass a visitor key through save_config or a profile registry."""
     if not isinstance(body, dict) or not isinstance(body.get('base_url', ''), str):
         raise ValueError('API 配置格式无效')
-    cfg = service.config()
-    cfg.update({k: body.get(k, cfg[k]) for k in ('base_url', 'model', 'batch_size', 'concurrency')})
+    from request import API_FORMATS
+    from workshop_app import DEFAULT_CONFIG
+    cfg = {**DEFAULT_CONFIG, 'target_language': service.target_language}
+    cfg.update({k: body.get(k, cfg[k]) for k in ('api_format', 'base_url', 'model', 'batch_size', 'concurrency')})
+    if cfg['api_format'] not in API_FORMATS:
+        raise ValueError('不支持的 API 接口格式')
     cfg['api_key'] = body.get('api_key', '')
     if not isinstance(cfg['api_key'], str) or len(cfg['api_key']) > 4096:
         raise ValueError('API Key 格式无效')
-    if not isinstance(cfg['model'], str) or not 0 < len(cfg['model'].strip()) <= 120:
+    if require_model and (not isinstance(cfg['model'], str) or not 0 < len(cfg['model'].strip()) <= 120):
         raise ValueError('请填写有效的模型名称')
     url = urlsplit(cfg['base_url'])
     if url.scheme != 'https' or not url.hostname or url.username or url.password or url.fragment or url.query:
@@ -90,7 +94,8 @@ def transient_config(service, body):
     for key, maximum in [('batch_size', 50), ('concurrency', 10)]:
         if type(cfg[key]) is not int or not 1 <= cfg[key] <= maximum:
             raise ValueError(f'{key} 超出有效范围')
-    cfg.update(provider=cfg['model'], developer_mode=False, aggregate_export=False)
+    cfg.update(provider=cfg['model'], developer_mode=False, aggregate_export=False,
+               _api_address=addresses[0][4][0])
     return cfg
 
 
