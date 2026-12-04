@@ -23,7 +23,7 @@ collection = COLLECT(exe, analysis.binaries, analysis.datas,
 app = BUNDLE(collection, name='WorkshopTranslator.app',
              icon=str(root / 'build/macos-icon.icns'),
              bundle_identifier='com.workshoptranslator.desktop',
-             info_plist={'CFBundleDisplayName': 'Workshop 翻译程序',
+             info_plist={'CFBundleDisplayName': 'ModLingo',
                          'CFBundleShortVersionString': '0.2.0',
                          'NSHighResolutionCapable': True,
                          'LSMinimumSystemVersion': '11.0'})

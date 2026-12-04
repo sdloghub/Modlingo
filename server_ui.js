@@ -1,11 +1,11 @@
 /* Personal server controls; loaded only in --server-mode. */
 (() => {
   window.serverWorkshopLinks = true;
-  document.querySelector('h1').textContent = 'Paradox AI Translator';
+  document.querySelector('h1').textContent = 'ModLingo';
   const headerSub = document.querySelector('header .sub');
-  if (headerSub) headerSub.textContent = 'Your world, Your word! · 面向五款 Paradox 游戏的在线创意工坊汉化工作台：保留变量、颜色与格式标记，只在英文哈希仍然匹配时复用旧译文。';
+  if (headerSub) headerSub.textContent = '面向五款 Paradox 游戏的在线创意工坊汉化工作台：保留变量、颜色与格式标记，只在英文哈希仍然匹配时复用旧译文。';
   $('mode').className = '';
-  $('mode').innerHTML = '<a href="#" id="tutorial_help">不会使用？</a>';
+  $('mode').innerHTML = '<a href="#" id="tutorial_help" class="header-link">不会使用？查看教程</a>';
   $('tutorial_help').onclick = event => { event.preventDefault(); window.openWorkshopTutorial(); };
   $('open_tutorial').hidden = true;
   const workflow = document.querySelector('.workflow');
@@ -24,7 +24,12 @@
   }
   $('libraries').hidden = true;
   $('libraries').previousElementSibling.hidden = true;
-  $('api_key').previousElementSibling.innerHTML = 'API Key（本站不保存 api key 为了安全 最好使用<span style="color:#c62828">一次性</span> APIKey！）';
+  $('api_key').previousElementSibling.textContent = 'API Key';
+  const keyNote = document.createElement('div');
+  keyNote.className = 'sub';
+  keyNote.id = 'api_key_note';
+  keyNote.textContent = '本站不保存 API Key，只在本次请求中使用。建议使用临时或限额的 Key。';
+  $('api_key').after(keyNote);
   $('api_key').placeholder = '填写密钥后读取模型或翻译';
 
   const configFields = ['api_format', 'base_url', 'model', 'batch_size', 'concurrency'];
@@ -81,9 +86,9 @@
   };
 
   const developerControls = document.createElement('div');
-  developerControls.className = 'row';
-  developerControls.innerHTML = '<button type="button" id="dev_login_btn">开发者登录</button><label id="developer_switch" hidden><input type="checkbox" id="developer_enabled"> 开发者模式</label>';
-  document.querySelector('main footer').before(developerControls);
+  developerControls.className = 'footer-tools';
+  developerControls.innerHTML = '<button type="button" id="dev_login_btn" class="footer-link">开发者登录</button><label id="developer_switch" hidden><input type="checkbox" id="developer_enabled"> 开发者模式</label>';
+  document.querySelector('main footer').append(developerControls);
   const loginDialog = document.createElement('dialog');
   loginDialog.innerHTML = '<form><h2>开发者登录</h2><label for="dev_user">用户名</label><input id="dev_user" autocomplete="username" required><label for="dev_password">密码</label><input id="dev_password" type="password" autocomplete="current-password" required><p id="dev_login_error" role="status"></p><div class="row"><button type="button" id="dev_login_cancel">取消</button><button type="submit">登录</button></div></form>';
   document.body.appendChild(loginDialog);
@@ -270,8 +275,7 @@
   $('search').setAttribute('aria-label', 'Steam 创意工坊链接');
   $('search').oninput = null;
   const lookupRow = document.createElement('div');
-  lookupRow.className = 'lookup-actions';
-  lookupRow.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:12px;margin-bottom:4px;flex-wrap:wrap';
+  lookupRow.className = 'lookup-field';
   const lookupButton = document.createElement('button');
   lookupButton.textContent = '查询 Mod';
   lookupButton.type = 'button';
@@ -281,12 +285,15 @@
   downloadButton.className = 'scan-action';
   downloadButton.textContent = '请求下载';
   downloadButton.hidden = true;
-  lookupRow.append(lookupButton, downloadButton);
-  $('search').after(lookupRow);
+  $('search').before(lookupRow);
+  lookupRow.append($('search'), lookupButton, downloadButton);
   const linkStatus = document.createElement('p');
-  linkStatus.className = 'sub';
-  linkStatus.style.margin = '6px 0 4px';
+  linkStatus.className = 'sub link-status';
   linkStatus.setAttribute('role', 'status');
+  const setLinkStatus = (message, kind = '') => {
+    linkStatus.textContent = message;
+    if (kind) linkStatus.dataset.state = kind; else delete linkStatus.dataset.state;
+  };
   lookupRow.after(linkStatus);
   let checkedLink = '', pending = false;
   async function choose(id) {
@@ -301,22 +308,23 @@
     lookupButton.disabled = true;
     downloadButton.hidden = true;
     const link = $('search').value.trim();
-    linkStatus.textContent = '正在查询 Steam…';
+    if (!link) { setLinkStatus('请先粘贴 Steam 创意工坊 Mod 链接。', 'error'); lookupButton.disabled = false; $('search').focus(); return; }
+    setLinkStatus('正在查询 Steam…', 'busy');
     try {
       const item = await api('workshop-lookup', {link});
-      if ($('search').value.trim() !== link) { linkStatus.textContent = '链接已改变，请重新查询。'; return; }
+      if ($('search').value.trim() !== link) { setLinkStatus('链接已改变，请重新查询。'); return; }
       checkedLink = link;
-      linkStatus.textContent = item.title + (item.downloaded ? ' · 已在服务器，已选中。' : ' · 尚未下载，可请求下载。');
+      setLinkStatus(item.title + (item.downloaded ? ' · 已在服务器，已选中。' : ' · 尚未下载，可请求下载。'));
       downloadButton.hidden = item.downloaded;
       if (item.downloaded) await choose(item.id);
-    } catch (e) { linkStatus.textContent = e.message; }
+    } catch (e) { setLinkStatus(e.message, 'error'); }
     finally { lookupButton.disabled = false; }
   };
   $('search').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); lookupButton.click(); } };
   downloadButton.onclick = async () => {
     if (pending || !checkedLink) return;
     pending = true; downloadButton.disabled = true; lookupButton.disabled = true;
-    linkStatus.textContent = '正在下载，完成后自动清理其他文件；请稍候…';
+    setLinkStatus('正在下载，完成后自动清理其他文件；请稍候…', 'busy');
     try {
       const result = await api('workshop-download', {link: checkedLink});
       if (result.job_id) {
@@ -325,14 +333,14 @@
           const current = await api('state');
           const job = current.jobs?.__global__;
           if (!job || job.id !== result.job_id) throw Error('下载任务状态已改变，请重新查询链接。');
-          linkStatus.textContent = job.messages?.at(-1) || '正在连接 Steam 并下载…';
+          setLinkStatus(job.messages?.at(-1) || '正在连接 Steam 并下载…', 'busy');
           if (!job.running) { if (job.error) throw Error(job.error); break; }
         }
       }
       await choose(result.id);
       downloadButton.hidden = true;
-      linkStatus.textContent = 'Mod 已就绪。点击「扫描此 Mod」，配置自己的 API 后开始翻译。';
-    } catch (e) { linkStatus.textContent = e.message; }
+      setLinkStatus('Mod 已就绪。点击「扫描此 Mod」，配置自己的 API 后开始翻译。');
+    } catch (e) { setLinkStatus(e.message, 'error'); }
     finally { pending = false; downloadButton.disabled = false; lookupButton.disabled = false; }
   };
 

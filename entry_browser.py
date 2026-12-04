@@ -5,6 +5,8 @@ import secrets
 import sqlite3
 
 STATUSES = ('translated', 'untranslated', 'cached', 'format_error', 'needs_update')
+# Detected automatically from recorded AI failures; not offered as a manual label.
+AUTO_STATUSES = STATUSES + ('ai_failed',)
 
 
 class EntryBrowser:
@@ -52,7 +54,7 @@ class EntryBrowser:
         return revision
 
     def list(self, identifier, status='all', query='', page=1, page_size=50):
-        if status != 'all' and status not in STATUSES:
+        if status != 'all' and status not in AUTO_STATUSES:
             raise ValueError('条目状态无效')
         if not isinstance(query, str) or len(query) > 256:
             raise ValueError('搜索内容最多 256 个字符')
@@ -75,7 +77,7 @@ class EntryBrowser:
         with self.service.connect() as db:
             db.row_factory = sqlite3.Row
             snapshot = db.execute('SELECT revision FROM entry_snapshots WHERE mod_id=?', (identifier,)).fetchone()
-            counts = dict.fromkeys(STATUSES, 0)
+            counts = dict.fromkeys(AUTO_STATUSES, 0)
             for row in db.execute(f'SELECT {effective} AS status, COUNT(*) AS n ' + join + ' GROUP BY 1', (identifier,)):
                 counts[row['status']] = row['n']
             total = db.execute('SELECT COUNT(*) ' + join + where, arguments).fetchone()[0]

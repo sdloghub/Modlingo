@@ -43,7 +43,7 @@ class EntryBrowserTests(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text('l_simp_chinese:\n deployed:0 "阿尔法 $VALUE$"\n', encoding='utf-8')
         result = self.scan()
-        self.assertEqual(result['counts'], {'translated':1, 'cached':1, 'untranslated':1, 'needs_update':1, 'format_error':3})
+        self.assertEqual(result['counts'], {'translated':1, 'cached':1, 'untranslated':1, 'needs_update':1, 'format_error':3, 'ai_failed':0})
         self.assertEqual(self.row('deployed')['chinese'], '阿尔法 $VALUE$')
         self.assertEqual(self.row('cached')['origin'], '测试来源')
         self.assertEqual(self.row('stale')['historical'], 1)

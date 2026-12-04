@@ -160,4 +160,4 @@ class CacheControlTests(unittest.TestCase):
         self.simple_source()
         version = self.service.translate(self.identifier, lambda texts,*args:[{'text':t,'success':False} for t in texts], deploy=False)
         self.service.select_cache(self.identifier, True, version['version_id'])
-        self.assertEqual(self.row('cached')['auto_status'], 'untranslated')
+        self.assertEqual(self.row('cached')['auto_status'], 'ai_failed')

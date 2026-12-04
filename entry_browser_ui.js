@@ -1,6 +1,8 @@
 /* Shares the local workbench's authenticated API and selected Mod. */
 (() => {
-  const labels = {translated:'已翻译', untranslated:'未翻译', cached:'已缓存', format_error:'格式错误', needs_update:'需更新'};
+  const labels = {translated:'已翻译', untranslated:'未翻译', cached:'已缓存', format_error:'格式错误', needs_update:'需更新', ai_failed:'AI 失败'};
+  // AI failures are detected from recorded job results, so they are not a manual label.
+  const manualLabels = Object.fromEntries(Object.entries(labels).filter(([value]) => value !== 'ai_failed'));
   const view = {id:null, data:null, status:'all', query:'', page:1, request:0, loading:false, saving:false};
   let searchTimer;
   const drafts = new Map();
@@ -55,7 +57,7 @@
           <label class="entry-status-label" for="mark-${row.entry_id}">手动标注</label>
           <select id="mark-${row.entry_id}" data-entry-mark="${row.entry_id}" ${busy || view.loading ? 'disabled' : ''}>
             <option value="" ${!row.manual_status ? 'selected' : ''}>跟随自动检测</option>
-            ${Object.entries(labels).map(([value,label])=>`<option value="${value}" ${row.manual_status === value ? 'selected' : ''}>${label}</option>`).join('')}
+            ${Object.entries(manualLabels).map(([value,label])=>`<option value="${value}" ${row.manual_status === value ? 'selected' : ''}>${label}</option>`).join('')}
           </select></td>
       </tr>`).join('');
     document.querySelectorAll('[data-key-save]').forEach(button=>button.onclick=async()=>{
@@ -184,6 +186,11 @@
     summary.setAttribute('aria-disabled', String(!enabled));
     summary.tabIndex = enabled ? 0 : -1;
     if (!enabled) $('entry_browser').open = false;
+    const hint = $('entry_summary_hint');
+    if (hint && (enabled || hint.dataset.state !== 'error')) {
+      delete hint.dataset.state;
+      hint.textContent = enabled ? '点击展开：查看键值、排查报错或直接修改原文件行' : '选择 Mod 后展开：查看键值、排查报错或直接修改原文件行';
+    }
     let shouldReload = false;
     if (pendingEdit && modJob(pendingEdit.id).kind === 'edit-entry' && !modJob(pendingEdit.id).running) {
       const finished = pendingEdit; const job=modJob(finished.id); pendingEdit = null;
@@ -230,7 +237,11 @@
   };
   render();
   $('entry_browser').querySelector('summary').addEventListener('click', event => {
-    if (!state?.mods.some(mod => mod.id === selected)) event.preventDefault();
+    if (!state?.mods.some(mod => mod.id === selected)) {
+      event.preventDefault();
+      const hint = $('entry_summary_hint');
+      if (hint) { hint.textContent = '请先在左侧选择一个 Mod'; hint.dataset.state = 'error'; }
+    }
   });
   window.syncEntryBrowser();
 })();

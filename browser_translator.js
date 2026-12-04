@@ -13,7 +13,7 @@
   'use strict';
 
   const ENTRY_RE = /^(\s*[^#\s][^"\r\n]*?:\s*\d*\s*)"((?:\\.|[^"\\])*)"("*)([ \t]*(?:#[^\r\n]*)?)(\r?\n)?$/;
-  const TOKENS_RE = /\$[^$\r\n]*\$|\[[^\]\r\n]*\]|£[^£\s]+£?|@[A-Za-z0-9_]+!?|§(?:[^\r\n]|$)|#(?:[A-Za-z][A-Za-z0-9_]*|!)|\\+(?:[nrt"]|\\)/g;
+  const TOKENS_RE = /\$[^$\r\n]*\$|\[[^\]\r\n]*\]|£[^£\s\\§]+£?|@[A-Za-z0-9_]+!?|§(?:[^\r\n]|$)|#(?:[A-Za-z][A-Za-z0-9_]*|!)|\\+(?:[nrt"]|\\)/g;
   const WORD_RE = /[A-Za-z][A-Za-z'-]*/g;
   const PROPER_PHRASE_RE = /\b[A-Z][A-Za-z'-]{2,}(?:\s+(?:of\s+|the\s+)?[A-Z][A-Za-z'-]{2,}){0,3}\b/g;
   const CHINESE_PHRASE_RE = /[\u4e00-\u9fff]{2,8}/g;

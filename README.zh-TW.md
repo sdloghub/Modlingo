@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/app-icon.svg" alt="Paradox AI Translator" width="96" height="96">
+<img src="assets/app-icon.svg" alt="ModLingo" width="96" height="96">
 
-# Paradox AI Translator
+# ModLingo
 
 **Your world, Your word!**
 

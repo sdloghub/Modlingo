@@ -251,7 +251,12 @@ def outputs(local_path, dic, mde, output_root=None, project_root=None, duplicate
             lines.append(line)
     atomic_write(dst, ''.join(lines))
 
-def translate_para(local_path, mde, output_root=None, project_root=None, translator=None, issues=None, duplicate_keys=(), shared_translations=None, glossary=None):
+def translate_para(local_path, mde, output_root=None, project_root=None, translator=None, issues=None, duplicate_keys=(), shared_translations=None, glossary=None, on_segment=None, summary=None):
+    """on_segment(successes, failures) runs after each saved segment so callers can persist progress.
+
+    successes: [(key, english, translation)]; failures: [(key, english, kind, reason)].
+    summary (dict) accumulates cached / auto / ai_success / ai_failed / failure_kinds.
+    """
     import hashlib
     import json
     import logging
@@ -317,30 +322,59 @@ def translate_para(local_path, mde, output_root=None, project_root=None, transla
             pending.append(key)
     successful = len(logical_entries) - len(pending)
     failures = 0
+    siblings = {}
+    for key, item in tran.items():
+        siblings.setdefault(id(item), []).append(key)
+    if summary is not None:
+        auto = sum(1 for (key, text), item in logical_entries.items() if not text.strip() or request.is_token_only(text))
+        summary['auto'] = summary.get('auto', 0) + auto
+        summary['cached'] = summary.get('cached', 0) + successful - auto
     for offset in range(0, len(pending), 150):
         keys = pending[offset:offset + 150]
         try:
             results = translator([tran[key].word for key in keys], mde, successful, len(logical_entries))
             if len(results) != len(keys):
                 raise ValueError('请求结果数量与输入不一致')
-        except ValueError:
+        except ValueError as error:
             if issues is None:
                 raise
-            results = [{'success': False, 'text': tran[key].word} for key in keys]
+            # Report the real cause instead of assuming a result-count mismatch.
+            if str(error) == '请求结果数量与输入不一致':
+                kind, detail = 'bad_response', str(error)
+            else:
+                kind, detail = request.failure_kind(error)
+            results = [{'success': False, 'text': tran[key].word, 'error': detail, 'error_kind': kind} for key in keys]
+        segment_ok, segment_failed = [], []
         for key, result in zip(keys, results):
             if result['success'] and request.valid_translation(tran[key].word, result['text']):
                 tran[key].word, tran[key].vis = request.output_text(result['text']), 1
                 store_cached_entry(cache, key[0], key[1], result['text'])
                 shared_translations[(key[0].split(':', 1)[0].strip(), key[1])] = result['text']
                 successful += 1
+                segment_ok.extend((sibling[0], sibling[1], result['text']) for sibling in siblings[id(tran[key])])
             else:
                 failures += 1
+                if result.get('error_kind'):
+                    kind, detail = result['error_kind'], result.get('error') or ''
+                elif result['success']:
+                    kind, detail = request.validation_kind(tran[key].word, result['text'])
+                else:
+                    kind, detail = 'other', result.get('error') or '翻译请求失败'
+                segment_failed.extend((sibling[0], sibling[1], kind, detail) for sibling in siblings[id(tran[key])])
+                if summary is not None:
+                    kinds = summary.setdefault('failure_kinds', {})
+                    kinds[kind] = kinds.get(kind, 0) + 1
                 if issues is not None:
                     for number, original_line in source_lines[key]:
-                        detail = result.get('error') or '变量或格式代码校验失败'
-                        issues.append({'file': str(local_path), 'line': number, 'original_line': original_line, 'reason': '翻译失败或返回格式异常；已保留英文：' + detail})
+                        issues.append({'file': str(local_path), 'line': number, 'original_line': original_line,
+                                       'reason': '翻译失败或返回格式异常；已保留英文：' + detail, 'kind': kind})
+        if summary is not None:
+            summary['ai_success'] = summary.get('ai_success', 0) + len(keys) - sum(1 for k in keys if not tran[k].vis)
+            summary['ai_failed'] = summary.get('ai_failed', 0) + sum(1 for k in keys if not tran[k].vis)
         # Save each completed segment independently of final publication.
         atomic_write(cache_path, json.dumps(cache, ensure_ascii=False, indent=2))
+        if on_segment is not None:
+            on_segment(segment_ok, segment_failed)
     for (key, original), item in tran.items():
         if item.vis:
             store_cached_entry(cache, key, original, item.word)

@@ -68,7 +68,8 @@
   const hint = document.getElementById('language_hint');
   if (hint) {
     hint.dataset.i18nSkip = '';
-    hint.textContent = {'zh-CN':'目标语言：简体中文', 'zh-TW':'繁體中文使用遊戲的簡體中文語言槽；請在遊戲內選擇中文。', 'ru':'Язык перевода: русский. Выберите русский язык в игре.', 'ko':'번역 언어: 한국어. 게임의 한국어 지원 여부를 확인하세요.', 'ja':'翻訳先：日本語。ゲームの日本語対応を確認してください。'}[language];
+    hint.textContent = {'zh-CN':'', 'zh-TW':'繁體中文使用遊戲的簡體中文語言槽；請在遊戲內選擇中文。', 'ru':'Язык перевода: русский. Выберите русский язык в игре.', 'ko':'번역 언어: 한국어. 게임의 한국어 지원 여부를 확인하세요.', 'ja':'翻訳先：日本語。ゲームの日本語対応を確認してください。'}[language];
+    hint.hidden = !hint.textContent;
   }
   const select = document.getElementById('workshop_language');
   if (select) {

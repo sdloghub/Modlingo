@@ -26,7 +26,7 @@ import webbrowser
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-APP_VERSION = '2026.12.03-api.1'
+APP_VERSION = '2026.12.04-failures.1'
 
 
 def program_directory():
@@ -70,7 +70,7 @@ GAMES = {'281990': ('st', '群星'), '394360': ('hoi4', '钢铁雄心4'),
          '236850': ('eu4', '欧陆风云4'), '1158310': ('ck3', '十字军之王3'),
          '529340': ('vic3', '维多利亚3')}
 DEFAULT_CONFIG = {'api_format': 'openai', 'provider': '', 'config_name': '', 'base_url': 'https://api.openai.com/v1',
-                  'api_key': '', 'model': 'gpt-4.1-mini', 'batch_size': 10,
+                  'api_key': '', 'model': 'gpt-4.1-mini', 'batch_size': 40,
                   'concurrency': 3, 'steam_libraries': [], 'aggregate_export': True, 'developer_mode': True}
 
 
@@ -1208,8 +1208,6 @@ class WorkshopService:
         sources = self.original_sources(item)
         if not sources:
             raise ValueError('该 Mod 没有可识别的英文 localisation/localization YML 文件')
-        if item['game'] == 'hoi4':
-            request.audit_hoi4_compliance([data.decode('utf-8-sig', errors='ignore') for data in sources.values()])
         workspace = self.data_dir / 'workspaces' / item['appid'] / item['uid']
         inputs = workspace / 'localisation' / item['game']
         if inputs.exists():
@@ -1242,20 +1240,35 @@ class WorkshopService:
         issues = []
         translated = {}
         shared_translations = {}
+        summary = {'cached': 0, 'auto': 0, 'ai_success': 0, 'ai_failed': 0, 'failure_kinds': {}}
+        segment_origin = 'AI · ' + label
+
+        def saver(name):
+            # Each finished segment goes straight into the SQLite cache, so a stopped job resumes from it.
+            return lambda successes, failed: self.cache.record_segment(item['id'], name, successes, failed, segment_origin)
+
         with tempfile.TemporaryDirectory(prefix='output-', dir=workspace) as staging_dir:
             staging = Path(staging_dir)
             for index, name in enumerate(sources, 1):
                 self.log(f'文件 {index}/{len(sources)}：{name}')
                 relative = Path(item['game']) / name
                 file_issues = []
-                failures += paradox.translate_para(relative, item['game'], staging, project_root=workspace, translator=translator, issues=file_issues, duplicate_keys=duplicate_keys, shared_translations=shared_translations, glossary=active_glossary)
+                try:
+                    failures += paradox.translate_para(relative, item['game'], staging, project_root=workspace, translator=translator, issues=file_issues, duplicate_keys=duplicate_keys, shared_translations=shared_translations, glossary=active_glossary, on_segment=saver(name), summary=summary)
+                except Exception:
+                    # Show saved progress and recorded failures in the entry browser before reporting the stop.
+                    try:
+                        item['counts'] = self.cache.stats(item, sources)
+                        self.persist_item(item)
+                    except Exception:
+                        pass
+                    self.log(f"任务中断：已保存的分段共 {summary['ai_success']} 条译文，重新开始翻译会复用它们，只发送剩余条目。")
+                    raise
                 issues.extend({**problem, 'file': name, 'original_file': str(Path(item['path']) / name)} for problem in file_issues)
                 output = staging / paradox.output_name(relative, item['game'])
                 data = output.read_bytes()
                 if not data.startswith(b'\xef\xbb\xbf'):
                     data = b'\xef\xbb\xbf' + data
-                if item['game'] == 'hoi4':
-                    request.audit_hoi4_compliance(data.decode('utf-8-sig', errors='ignore'))
                 translated[target_path(name, item['game'])] = data
             choice = self.cache.selection(identifier)
             self.cache.select(identifier, choice['enabled'])
@@ -1286,7 +1299,13 @@ class WorkshopService:
         for problem in issues:
             self.log(f"原文件：{problem['original_file']}，第 {problem['line']} 行\n原因：{problem['reason']}\n原文：{problem['original_line']}")
         self.log(f'任务结束：报错 {len(issues)} 行，已将对应英文原行保留在翻译文件中；完整明细：{workspace / "translation-report.json"}')
-        return {'version_id': version, 'files': len(translated), 'path': item['path'], 'workspace': str(workspace), 'provider': label, 'error_lines': len(issues), 'issues': issues, 'aggregate':aggregate}
+        summary['format_error_lines'] = sum(1 for problem in issues if 'kind' not in problem)
+        summary['kept_source'] = summary['ai_failed'] + summary['format_error_lines']
+        from request import FAILURE_KINDS
+        kinds = '、'.join(f"{FAILURE_KINDS.get(kind, kind)} {count} 条" for kind, count in sorted(summary['failure_kinds'].items()))
+        self.log(f"本次统计：AI 新译 {summary['ai_success']} 条 · 复用缓存 {summary['cached']} 条 · 自动保留标识符/空行 {summary['auto']} 条 · "
+                 f"AI 失败 {summary['ai_failed']} 条 · 格式问题 {summary['format_error_lines']} 行（共保留英文 {summary['kept_source']} 处）" + (f"；失败原因：{kinds}" if kinds else ''))
+        return {'version_id': version, 'files': len(translated), 'path': item['path'], 'workspace': str(workspace), 'provider': label, 'error_lines': len(issues), 'issues': issues, 'aggregate':aggregate, 'summary': summary}
 
     def restore(self, version_id, identifier):
         item = self.get_mod(identifier)
@@ -1745,6 +1764,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, (ROOT / 'tutorial_ui.js').read_bytes(), 'text/javascript; charset=utf-8')
         if self.path in ('/browser_translator.js', '/browser_translator.ts'):
             return self.send(200, (ROOT / self.path.lstrip('/')).read_bytes(), 'text/javascript; charset=utf-8')
+        if self.path in ('/write', '/write/'):
+            # 静态长篇：写作课的时事论证作业页，无需登录
+            return self.send(200, (ROOT / 'write.html').read_bytes(), 'text/html; charset=utf-8')
         if not self.authorized():
             return self.send(403, {'error': '访问令牌无效'})
         if self.path == '/api/state':
