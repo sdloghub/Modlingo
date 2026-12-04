@@ -243,6 +243,12 @@ class ModCache:
                 mod_id TEXT PRIMARY KEY, sources BLOB NOT NULL, local_entries TEXT NOT NULL)''')
             db.execute('''CREATE TABLE IF NOT EXISTS mod_cache_preferences (
                 mod_id TEXT PRIMARY KEY, enabled INTEGER NOT NULL, version_id INTEGER)''')
+            # Last AI failure per exact English version; cleared once that version translates.
+            db.execute('''CREATE TABLE IF NOT EXISTS translation_failures (
+                mod_id TEXT NOT NULL, source_file TEXT NOT NULL, entry_key TEXT NOT NULL,
+                source_hash TEXT NOT NULL, kind TEXT NOT NULL, reason TEXT NOT NULL,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(mod_id,source_file,entry_key,source_hash))''')
 
     def selection(self, identifier):
         with self.service.connect() as db:
@@ -356,6 +362,22 @@ class ModCache:
         db.execute('''INSERT OR REPLACE INTO translation_entries
             (mod_id,source_file,entry_key,source_hash,chinese,chinese_hash,origin)
             VALUES (?,?,?,?,?,?,?)''', (identifier, entry['source_file'], entry['key'], digest(entry['text']), text, digest(text), origin))
+
+    def record_segment(self, identifier, source_file, successes, failures, origin):
+        """Persist one finished translation segment so an interrupted job can resume from it."""
+        with self.service.connect() as db:
+            for key, english, text in successes:
+                if not request.valid_translation(english, text):
+                    continue
+                entry = {'source_file': source_file, 'key': key, 'text': english}
+                self.put(db, identifier, entry, text, origin)
+                db.execute('DELETE FROM translation_failures WHERE mod_id=? AND source_file=? AND entry_key=? AND source_hash=?',
+                           (identifier, source_file, key, digest(english)))
+            for key, english, kind, reason in failures:
+                db.execute('''INSERT OR REPLACE INTO translation_failures
+                    (mod_id,source_file,entry_key,source_hash,kind,reason,updated_at)
+                    VALUES (?,?,?,?,?,?,CURRENT_TIMESTAMP)''',
+                    (identifier, source_file, key, digest(english), kind, str(reason)[:300]))
 
     def import_candidates(self, item, sources, translations, origin):
         from glossary import check_server_memory_limit
@@ -490,6 +512,8 @@ class ModCache:
             history = {}
             cached_rows = {}
             latest = {}
+            failed_rows = {(f, k, h): (kind, reason) for f, k, h, kind, reason in db.execute(
+                'SELECT source_file,entry_key,source_hash,kind,reason FROM translation_failures WHERE mod_id=?', (item['id'],))}
             for filename, key, source_hash, chinese, origin in self.active_rows(item, local_entries, sources):
                 history.setdefault((filename, canonical_key(key)), set()).add(source_hash)
                 cached_rows[(filename, key, source_hash)] = (chinese, origin)
@@ -516,10 +540,16 @@ class ModCache:
                     status = 'needs_update'
                     chinese, origin = latest[(entry['source_file'], canonical_key(entry['key']))]
                     historical = True
+                reason = ''
+                failure = failed_rows.get((entry['source_file'], entry['key'], h)) if status in ('untranslated', 'needs_update') else None
+                if failure:
+                    reason = 'AI 翻译失败：' + failure[1]
+                    if status == 'untranslated':
+                        status = 'ai_failed'
                 browser_rows.append({'source_file': entry['source_file'], 'line': entry['line'],
                                      'key': canonical_key(entry['key']), 'english': entry['text'],
                                      'chinese': chinese, 'origin': origin, 'auto_status': status,
-                                     'original_line': entry['original_line'], 'reason': '', 'historical': historical})
+                                     'original_line': entry['original_line'], 'reason': reason, 'historical': historical})
         for issue in issues:
             raw = issue['original_line']
             key = raw.split(':', 1)[0].strip()
@@ -533,9 +563,10 @@ class ModCache:
         cached = effective['cached']
         translated = deployed + cached
         needs_update = effective['needs_update']
-        untranslated = effective['untranslated'] + needs_update
+        ai_failed = effective['ai_failed']
+        untranslated = effective['untranslated'] + ai_failed + needs_update
         parse_errors = effective['format_error']
-        return {'total': len(current) + len(issues), 'skipped_blank': skipped_blank, 'translated': translated, 'deployed': deployed, 'cached': cached, 'parse_errors': parse_errors, 'issues': issues, 'untranslated': untranslated, 'files': len(sources), 'needs_update': needs_update, 'entry_revision': revision, 'origins': [{'name': name, 'count': count} for name, count in sorted(origins.items())]}
+        return {'total': len(current) + len(issues), 'skipped_blank': skipped_blank, 'translated': translated, 'deployed': deployed, 'cached': cached, 'parse_errors': parse_errors, 'issues': issues, 'untranslated': untranslated, 'ai_failed': ai_failed, 'files': len(sources), 'needs_update': needs_update, 'entry_revision': revision, 'origins': [{'name': name, 'count': count} for name, count in sorted(origins.items())]}
 
     def refresh_selection(self, item):
         """Re-evaluate just this Mod using its last SQL scan, without filesystem I/O."""

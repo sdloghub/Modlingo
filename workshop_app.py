@@ -26,7 +26,7 @@ import webbrowser
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-APP_VERSION = '2026.11.06-glossary.2'
+APP_VERSION = '2026.12.04-i18n.1'
 
 
 def program_directory():
@@ -88,7 +88,7 @@ def localized_game_title(appid, lang=None):
         return item[2]
     return item[1]
 DEFAULT_CONFIG = {'api_format': 'openai', 'provider': '', 'config_name': '', 'base_url': 'https://api.openai.com/v1',
-                  'api_key': '', 'model': 'gpt-4.1-mini', 'batch_size': 10,
+                  'api_key': '', 'model': 'gpt-4.1-mini', 'batch_size': 40,
                   'concurrency': 3, 'steam_libraries': [], 'aggregate_export': True, 'developer_mode': True}
 
 
@@ -499,8 +499,9 @@ class WorkshopService:
         cfg.update({key: value for key, value in changes.items() if key in allowed})
         if getattr(self, 'server_mode', False):
             cfg['api_key'] = ''
-        if cfg['api_format'] != 'openai':
-            raise ValueError('试运行版支持 OpenAI 兼容的 Chat Completions 格式')
+        from request import API_FORMATS
+        if cfg['api_format'] not in API_FORMATS:
+            raise ValueError('不支持的 API 接口格式')
         url = urllib.parse.urlparse(cfg['base_url'])
         if url.scheme not in ('https', 'http') or not url.hostname or url.username or url.password:
             raise ValueError('API 地址必须是有效的 HTTP(S) URL')
@@ -632,9 +633,12 @@ class WorkshopService:
 
     def scan(self, fetch=workshop_details):
         found, fingerprints = {}, {}
-        libraries = ([getattr(self, 'demo_library', self.data_dir / 'demo_steam')] if self.demo else steam_libraries(self.config()['steam_libraries']))
         if getattr(self, 'server_mode', False):
             libraries = [self.data_dir / 'uploaded_library']
+        elif self.demo:
+            libraries = [getattr(self, 'demo_library', self.data_dir / 'demo_steam')]
+        else:
+            libraries = steam_libraries(self.config()['steam_libraries'])
         for library in libraries:
             content = library / 'steamapps/workshop/content'
             for appid, (game, _) in GAMES.items():
@@ -1338,7 +1342,7 @@ class WorkshopService:
                 relative = Path(item['game']) / name
                 file_issues = []
                 # 使用空 translator 函数，只应用缓存不调用 API
-                def no_translate(texts, **_): return [{'success': False, 'text': t} for t in texts]
+                def no_translate(texts, *_): return [{'success': False, 'text': t} for t in texts]
                 paradox.translate_para(relative, item['game'], staging, 
                                      project_root=workspace, translator=no_translate, 
                                      issues=file_issues, duplicate_keys=duplicate_keys, 
@@ -1455,8 +1459,6 @@ class WorkshopService:
         sources = self.original_sources(item)
         if not sources:
             raise ValueError('该 Mod 没有可识别的英文 localisation/localization YML 文件')
-        if item['game'] == 'hoi4':
-            request.audit_hoi4_compliance([data.decode('utf-8-sig', errors='ignore') for data in sources.values()])
         workspace = self.data_dir / 'workspaces' / item['appid'] / item['uid']
         inputs = workspace / 'localisation' / item['game']
         if inputs.exists():
@@ -1489,20 +1491,35 @@ class WorkshopService:
         issues = []
         translated = {}
         shared_translations = {}
+        summary = {'cached': 0, 'auto': 0, 'ai_success': 0, 'ai_failed': 0, 'failure_kinds': {}}
+        segment_origin = 'AI · ' + label
+
+        def saver(name):
+            # Each finished segment goes straight into the SQLite cache, so a stopped job resumes from it.
+            return lambda successes, failed: self.cache.record_segment(item['id'], name, successes, failed, segment_origin)
+
         with tempfile.TemporaryDirectory(prefix='output-', dir=workspace) as staging_dir:
             staging = Path(staging_dir)
             for index, name in enumerate(sources, 1):
                 self.log(f'文件 {index}/{len(sources)}：{name}')
                 relative = Path(item['game']) / name
                 file_issues = []
-                failures += paradox.translate_para(relative, item['game'], staging, project_root=workspace, translator=translator, issues=file_issues, duplicate_keys=duplicate_keys, shared_translations=shared_translations, glossary=active_glossary)
+                try:
+                    failures += paradox.translate_para(relative, item['game'], staging, project_root=workspace, translator=translator, issues=file_issues, duplicate_keys=duplicate_keys, shared_translations=shared_translations, glossary=active_glossary, on_segment=saver(name), summary=summary)
+                except Exception:
+                    # Show saved progress and recorded failures in the entry browser before reporting the stop.
+                    try:
+                        item['counts'] = self.cache.stats(item, sources)
+                        self.persist_item(item)
+                    except Exception:
+                        pass
+                    self.log(f"任务中断：已保存的分段共 {summary['ai_success']} 条译文，重新开始翻译会复用它们，只发送剩余条目。")
+                    raise
                 issues.extend({**problem, 'file': name, 'original_file': str(Path(item['path']) / name)} for problem in file_issues)
                 output = staging / paradox.output_name(relative, item['game'])
                 data = output.read_bytes()
                 if not data.startswith(b'\xef\xbb\xbf'):
                     data = b'\xef\xbb\xbf' + data
-                if item['game'] == 'hoi4':
-                    request.audit_hoi4_compliance(data.decode('utf-8-sig', errors='ignore'))
                 translated[target_path(name, item['game'])] = data
             choice = self.cache.selection(identifier)
             self.cache.select(identifier, choice['enabled'])
@@ -1533,7 +1550,13 @@ class WorkshopService:
         for problem in issues:
             self.log(f"原文件：{problem['original_file']}，第 {problem['line']} 行\n原因：{problem['reason']}\n原文：{problem['original_line']}")
         self.log(f'任务结束：报错 {len(issues)} 行，已将对应英文原行保留在翻译文件中；完整明细：{workspace / "translation-report.json"}')
-        return {'version_id': version, 'files': len(translated), 'path': item['path'], 'workspace': str(workspace), 'provider': label, 'error_lines': len(issues), 'issues': issues, 'aggregate':aggregate}
+        summary['format_error_lines'] = sum(1 for problem in issues if 'kind' not in problem)
+        summary['kept_source'] = summary['ai_failed'] + summary['format_error_lines']
+        from request import FAILURE_KINDS
+        kinds = '、'.join(f"{FAILURE_KINDS.get(kind, kind)} {count} 条" for kind, count in sorted(summary['failure_kinds'].items()))
+        self.log(f"本次统计：AI 新译 {summary['ai_success']} 条 · 复用缓存 {summary['cached']} 条 · 自动保留标识符/空行 {summary['auto']} 条 · "
+                 f"AI 失败 {summary['ai_failed']} 条 · 格式问题 {summary['format_error_lines']} 行（共保留英文 {summary['kept_source']} 处）" + (f"；失败原因：{kinds}" if kinds else ''))
+        return {'version_id': version, 'files': len(translated), 'path': item['path'], 'workspace': str(workspace), 'provider': label, 'error_lines': len(issues), 'issues': issues, 'aggregate':aggregate, 'summary': summary}
 
     def restore(self, version_id, identifier):
         item = self.get_mod(identifier)
@@ -1808,6 +1831,7 @@ class AppServer(ThreadingHTTPServer):
         self.terminal_lock = threading.RLock()
         self.login = None
         self.sessions = {}
+        self.developer_sessions = set()
         self.login_lock = threading.Lock()
         self.visitor_lock = threading.Lock()
         self.visitors = {}
@@ -1847,15 +1871,23 @@ class Handler(BaseHTTPRequestHandler):
         from localization import workspace as language_workspace
         return language_workspace(workspace(self), self.headers.get('X-Translation-Language', 'zh-CN'))
 
-    def is_dev_logged_in(self):
+    def session_token(self):
         from http.cookies import SimpleCookie, CookieError
         try:
             cookie = SimpleCookie(self.headers.get('Cookie', ''))
             session = cookie.get('translator_session')
         except CookieError:
             session = None
+        return session.value if session else ''
+
+    def is_dev_logged_in(self):
         with self.server.login_lock:
-            return bool(session and self.server.sessions.get(session.value, 0) > time.time())
+            return self.server.sessions.get(self.session_token(), 0) > time.time()
+
+    def developer_enabled(self):
+        token = self.session_token()
+        with self.server.login_lock:
+            return token in self.server.developer_sessions and self.server.sessions.get(token, 0) > time.time()
 
     def login_required(self):
         return False
@@ -1877,6 +1909,7 @@ class Handler(BaseHTTPRequestHandler):
             self.server.sessions = {key: expiry for key, expiry in self.server.sessions.items() if expiry > time.time()}
             if len(self.server.sessions) >= 32:
                 self.server.sessions.pop(next(iter(self.server.sessions)))
+            self.server.developer_sessions.intersection_update(self.server.sessions)
             self.server.sessions[session] = time.time() + 8 * 3600
         secure = '; Secure' if self.server.public_origin and self.headers.get('X-Forwarded-Proto') == 'https' else ''
         return f'translator_session={session}; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800{secure}'
@@ -1978,6 +2011,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, (ROOT / 'tutorial_ui.js').read_bytes(), 'text/javascript; charset=utf-8')
         if self.path in ('/browser_translator.js', '/browser_translator.ts'):
             return self.send(200, (ROOT / self.path.lstrip('/')).read_bytes(), 'text/javascript; charset=utf-8')
+        if self.path in ('/write', '/write/'):
+            # 静态长篇：写作课的时事论证作业页，无需登录
+            return self.send(200, (ROOT / 'write.html').read_bytes(), 'text/html; charset=utf-8')
         if not self.authorized():
             return self.send(403, {'error': '访问令牌无效'})
         if self.path == '/api/state':
@@ -1985,27 +2021,25 @@ class Handler(BaseHTTPRequestHandler):
             service = self.service
             dev_logged_in = self.is_dev_logged_in()
             cfg = service.public_config()
-            if dev_logged_in:
-                cfg['developer_mode'] = True
+            developer = self.developer_enabled()
             is_server = getattr(service, 'server_mode', False)
             if is_server:
-                cfg['has_api_key'] = False
-                if not dev_logged_in:
-                    cfg.update(provider='', config_name='', steam_libraries=[], developer_mode=False)
+                cfg = {**DEFAULT_CONFIG, 'has_api_key': False, 'developer_mode': developer, 'aggregate_export': False}
+                cfg.pop('api_key')
             from server_sessions import contributions
             from server_upload import saved_translations
             from server_workshop import sync_sources, guest_allowed
             if is_server:
                 sync_sources(service)
-            visible = lambda identifier: not is_server or dev_logged_in or guest_allowed(service, identifier)
+            visible = lambda identifier: not is_server or developer or guest_allowed(service, identifier)
             mods = [{**item, 'guest_allowed': guest_allowed(service, item['id'])} if is_server else item
                     for item in list(service.inventory.values()) if visible(item['id'])]
-            return self.send(200, {'config': cfg, 'profiles': service.profiles() if not is_server or dev_logged_in else [], 'mods': mods,
+            return self.send(200, {'config': cfg, 'profiles': service.profiles() if not is_server else [], 'mods': mods,
                                    'shared_translations': [row for row in contributions(service) if visible(row['mod_id'])] if is_server else [],
                                    'history': [row for row in service.history() if visible(row['mod_id'])], 'analyzed_mod_ids': sorted(i for i in service.analyzed_mod_ids if visible(i)), 'job': service.status(), 'jobs': {i:j for i,j in service.task_statuses().items() if i == '__global__' or visible(i)}, 'data_dir': str(service.data_dir), 'config_storage': service.config_storage(), 'demo': service.demo,
                                    'app_version': APP_VERSION, 'program_dir': str(program_directory()),
                                    'dev_logged_in': dev_logged_in, 'target_language': service.target_language,
-                                   'saved_imports': saved_translations(service) if is_server and dev_logged_in else [],
+                                   'saved_imports': saved_translations(service) if is_server and developer else [],
                                    'aggregate_directory':str(documents_mod_root(service))})
         self.send(404, {'error': '未找到'})
 
@@ -2027,15 +2061,11 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.login_lock:
                 if session:
                     self.server.sessions.pop(session.value, None)
+                    self.server.developer_sessions.discard(session.value)
                     with self.server.terminal_lock:
                         terminal = self.server.terminals.pop(session.value, None)
                         if terminal:
                             terminal.disconnect()
-            if self.server.service.config().get('developer_mode'):
-                try:
-                    self.server.service.save_config({'developer_mode': False})
-                except ValueError:
-                    pass
             data = json.dumps({'ok': True, 'dev_logged_in': False}, ensure_ascii=False).encode()
             self.send_response(200)
             self.send_header('Set-Cookie', 'translator_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0')
@@ -2050,7 +2080,7 @@ class Handler(BaseHTTPRequestHandler):
         service = self.service
         try:
             if self.path.startswith('/api/upload-mod?') and getattr(service, 'server_mode', False):
-                if not self.is_dev_logged_in():
+                if not self.developer_enabled():
                     return self.send(403, {'error': '仅管理员可上传原 Mod'})
                 from server_upload import upload_mod, MAX_UPLOAD
                 length = int(self.headers.get('Content-Length', '0'))
@@ -2082,7 +2112,7 @@ class Handler(BaseHTTPRequestHandler):
                 if suffix not in ('.yml', '.yaml', '.json', '.zip'):
                     raise ValueError('仅支持导入 .yml、.yaml、.json 或 .zip 格式的文件')
                 saved = None
-                if self.is_dev_logged_in():
+                if self.developer_enabled():
                     from server_upload import save_translation
                     saved, path = save_translation(service, data, filename, provider)
                     temp_path = str(path)
@@ -2112,7 +2142,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError('请求格式错误')
             if self.path == '/api/mod-access' and getattr(service, 'server_mode', False):
-                if not self.is_dev_logged_in():
+                if not self.developer_enabled():
                     return self.send(403, {'error': '仅管理员可修改访客访问权限'})
                 from server_workshop import set_guest_access
                 return self.send(200, set_guest_access(service, body.get('id'), body.get('guest_allowed')))
@@ -2120,7 +2150,7 @@ class Handler(BaseHTTPRequestHandler):
                 from server_workshop import require_access
                 require_access(service, body['id'])
             if self.path.startswith('/api/terminal-'):
-                if not getattr(self.server.service, 'server_mode', False) or not self.is_dev_logged_in():
+                if not getattr(self.server.service, 'server_mode', False) or not self.developer_enabled():
                     return self.send(403, {'error': '仅已登录开发者可使用服务器终端'})
                 from server_terminal import Terminal, server_info
                 from http.cookies import SimpleCookie
@@ -2154,7 +2184,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(403, {'error': '仅已登录开发者可调用服务器 Codex'})
                 return self.send(410, {'error': '开发者 Codex CLI 功能已关闭'})
             if self.path == '/api/import-saved' and getattr(service, 'server_mode', False):
-                if not self.is_dev_logged_in():
+                if not self.developer_enabled():
                     return self.send(403, {'error': '仅开发者可使用已保存译文'})
                 from server_upload import saved_translation
                 metadata, path = saved_translation(service, body.get('upload_id'))
@@ -2167,10 +2197,7 @@ class Handler(BaseHTTPRequestHandler):
                 if self.path in ('/api/open', '/api/open-aggregate', '/api/open-generated-mod', '/api/pick-file', '/api/pick-folder'):
                     raise ValueError('网页版不支持打开服务器本地窗口')
                 if self.path in ('/api/config', '/api/config-storage', '/api/profile', '/api/aggregate-config'):
-                    if not self.is_dev_logged_in():
-                        return self.send(403, {'error': '仅开发者登录后可保存配置'})
-                    if body.get('api_key'):
-                        raise ValueError('网页版不保存 API Key，请在翻译前填写')
+                    return self.send(403, {'error': '网页版请使用导入／导出配置'})
                 if self.path == '/api/share-translation':
                     from server_sessions import share
                     return self.send(200, share(service, body))
@@ -2217,6 +2244,40 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(202, {'ok': True})
             if self.path == '/api/profile':
                 return self.send(200, service.switch_profile(body['name']))
+            if self.path == '/api/developer-mode':
+                enabled = body.get('enabled')
+                if type(enabled) is not bool:
+                    raise ValueError('开发者模式开关格式无效')
+                token = self.session_token()
+                with self.server.login_lock:
+                    if not getattr(self.server.service, 'server_mode', False) or self.server.sessions.get(token, 0) <= time.time():
+                        return self.send(403, {'error': '请先登录开发者账号'})
+                    if enabled:
+                        self.server.developer_sessions.add(token)
+                    else:
+                        self.server.developer_sessions.discard(token)
+                        with self.server.terminal_lock:
+                            terminal = self.server.terminals.pop(token, None)
+                            if terminal:
+                                terminal.disconnect()
+                return self.send(200, {'developer_mode': enabled})
+            if self.path == '/api/models':
+                from request import API_FORMATS, list_models
+                if getattr(service, 'server_mode', False):
+                    from server_sessions import transient_config
+                    config = transient_config(service, body, require_model=False)
+                else:
+                    saved = service.config()
+                    config = {**saved, **{k: body[k] for k in ('api_format', 'base_url') if k in body}}
+                    same_endpoint = all(config[k] == saved[k] for k in ('api_format', 'base_url'))
+                    config['api_key'] = body.get('api_key') or (saved['api_key'] if same_endpoint else '')
+                if config['api_format'] not in API_FORMATS or not isinstance(config['api_key'], str) or not config['api_key']:
+                    raise ValueError('请填写 API Key 并选择接口格式')
+                try:
+                    models = list_models(config)
+                except Exception:
+                    raise ValueError('无法读取模型列表，请检查接口地址、密钥和模型列表权限') from None
+                return self.send(200, {'models': models})
             if self.path == '/api/aggregate-config':
                 with service.lock:
                     if service.job['running']:
@@ -2320,6 +2381,9 @@ class Handler(BaseHTTPRequestHandler):
                 identifier = body['id']
                 service.get_mod(identifier)
                 use_ai = body.get('use_ai', True)
+                if use_ai is False:
+                    service.start('apply_cache_only', lambda: service.apply_cache_only(identifier), identifier)
+                    return self.send(202, {'ok': True})
                 workflow_mode = body.get('workflow_mode')
                 extract_mode = body.get('extract_mode')
                 approval_mode = body.get('approval_mode')

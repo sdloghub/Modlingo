@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-i18n="app.title">Workshop · Mod 翻译</title><link rel="icon" href="/favicon.ico">
+<html lang="zh-CN" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-i18n="app.title">ModLingo</title><link rel="icon" href="/favicon.ico">
 <style>
 :root,[data-theme="light"]{
   color-scheme:light;
@@ -10,24 +10,24 @@
   --muted:#64748b;
   --line:#e2e8f0;
   --line-strong:#cbd5e1;
-  --accent:#4f46e5;
+  --accent:#0f766e;
   --accent-fg:#ffffff;
-  --accent-hover:#4338ca;
-  --ai-bg:#2563eb;
+  --accent-hover:#115e59;
+  --ai-bg:#1d4ed8;
   --ai-fg:#ffffff;
-  --ai-hover:#1d4ed8;
-  --scan-bg:#0d9488;
+  --ai-hover:#1e40af;
+  --scan-bg:#0369a1;
   --scan-fg:#ffffff;
-  --scan-hover:#0f766e;
-  --selected-bg:#eef2ff;
-  --selected-border:#4f46e5;
-  --focus-ring:#6366f1;
+  --scan-hover:#075985;
+  --selected-bg:#f0fdfa;
+  --selected-border:#0f766e;
+  --focus-ring:#0d9488;
   --backdrop:rgba(15,23,42,.38);
   --ok-bg:#ecfdf5;--ok-fg:#059669;--ok-border:#a7f3d0;
   --info-bg:#eff6ff;--info-fg:#0284c7;--info-border:#bae6fd;
   --warn-bg:#fffbeb;--warn-fg:#d97706;--warn-border:#fde68a;
   --err-bg:#fff1f2;--err-fg:#e11d48;--err-border:#fecdd3;
-  --purple-bg:#f5f3ff;--purple-fg:#7c3aed;--purple-border:#ddd6fe;
+  --purple-bg:#f1f5f9;--purple-fg:#475569;--purple-border:#cbd5e1;
 }
 [data-theme="dark"]{
   color-scheme:dark;
@@ -38,24 +38,24 @@
   --muted:#94a3b8;
   --line:#263248;
   --line-strong:#334155;
-  --accent:#818cf8;
-  --accent-fg:#0b0f17;
-  --accent-hover:#a5b4fc;
-  --ai-bg:#6366f1;
+  --accent:#2dd4bf;
+  --accent-fg:#042f2e;
+  --accent-hover:#5eead4;
+  --ai-bg:#2563eb;
   --ai-fg:#ffffff;
-  --ai-hover:#4f46e5;
-  --scan-bg:#0d9488;
+  --ai-hover:#1d4ed8;
+  --scan-bg:#0369a1;
   --scan-fg:#ffffff;
-  --scan-hover:#14b8a6;
-  --selected-bg:rgba(99,102,241,.14);
-  --selected-border:#818cf8;
-  --focus-ring:#818cf8;
+  --scan-hover:#0284c7;
+  --selected-bg:rgba(45,212,191,.12);
+  --selected-border:#2dd4bf;
+  --focus-ring:#2dd4bf;
   --backdrop:rgba(2,6,23,.72);
   --ok-bg:rgba(16,185,129,.14);--ok-fg:#34d399;--ok-border:rgba(52,211,153,.35);
   --info-bg:rgba(14,165,233,.14);--info-fg:#38bdf8;--info-border:rgba(56,189,248,.35);
   --warn-bg:rgba(245,158,11,.14);--warn-fg:#fbbf24;--warn-border:rgba(251,191,36,.35);
   --err-bg:rgba(244,63,94,.14);--err-fg:#fb7185;--err-border:rgba(251,113,133,.35);
-  --purple-bg:rgba(168,85,247,.14);--purple-fg:#c084fc;--purple-border:rgba(192,132,252,.35);
+  --purple-bg:rgba(148,163,184,.14);--purple-fg:#cbd5e1;--purple-border:rgba(148,163,184,.35);
 }
 [data-theme="hc-light"]{
   color-scheme:light;
@@ -69,9 +69,9 @@
   --accent:#1d4ed8;
   --accent-fg:#ffffff;
   --accent-hover:#1e3a8a;
-  --ai-bg:#6d28d9;
+  --ai-bg:#115e59;
   --ai-fg:#ffffff;
-  --ai-hover:#4c1d95;
+  --ai-hover:#134e4a;
   --scan-bg:#047857;
   --scan-fg:#ffffff;
   --scan-hover:#065f46;
@@ -83,7 +83,7 @@
   --info-bg:#e0f2fe;--info-fg:#0c4a6e;--info-border:#0369a1;
   --warn-bg:#fef3c7;--warn-fg:#78350f;--warn-border:#b45309;
   --err-bg:#ffe4e6;--err-fg:#881337;--err-border:#be123c;
-  --purple-bg:#ede9fe;--purple-fg:#4c1d95;--purple-border:#6d28d9;
+  --purple-bg:#e2e8f0;--purple-fg:#0f172a;--purple-border:#334155;
 }
 [data-theme="hc-dark"]{
   color-scheme:dark;
@@ -97,9 +97,9 @@
   --accent:#22d3ee;
   --accent-fg:#000000;
   --accent-hover:#67e8f9;
-  --ai-bg:#c084fc;
+  --ai-bg:#5eead4;
   --ai-fg:#000000;
-  --ai-hover:#d8b4fe;
+  --ai-hover:#99f6e4;
   --scan-bg:#fbbf24;
   --scan-fg:#000000;
   --scan-hover:#fde047;
@@ -111,27 +111,34 @@
   --info-bg:#082f49;--info-fg:#38bdf8;--info-border:#38bdf8;
   --warn-bg:#451a03;--warn-fg:#facc15;--warn-border:#facc15;
   --err-bg:#4c0519;--err-fg:#fb7185;--err-border:#fb7185;
-  --purple-bg:#2e1065;--purple-fg:#e879f9;--purple-border:#e879f9;
+  --purple-bg:#1e293b;--purple-fg:#e2e8f0;--purple-border:#e2e8f0;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.6 'Inter','-apple-system','BlinkMacSystemFont','SF Pro Text','Segoe UI','PingFang SC',sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.65 'Inter','-apple-system','BlinkMacSystemFont','SF Pro Text','Segoe UI','PingFang SC',sans-serif;-webkit-font-smoothing:antialiased}
 header{padding:20px 5vw;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);background:var(--surface)}
-.eyebrow{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--accent)}
-h1{font:600 clamp(24px,2.4vw,34px)/1.2 'Inter','-apple-system','BlinkMacSystemFont','PingFang SC',sans-serif;letter-spacing:-.03em;margin:10px 0 6px;max-width:72rem}
-h2{font-size:16px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
-.sub{color:var(--muted);font-size:12px;line-height:1.75}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--accent)}
+h1{font:650 clamp(26px,2.4vw,34px)/1.2 'Inter','-apple-system','BlinkMacSystemFont','PingFang SC',sans-serif;letter-spacing:-.03em;margin:0;max-width:72rem}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand img{flex:none}
+.brand-tagline{margin:0;font-size:13px;font-weight:600;color:var(--accent)}
+.header-desc{margin:10px 0 2px;max-width:60rem}
+.header-link{display:inline-flex;align-items:center;min-height:32px;font-size:13px;color:var(--accent);text-decoration:none;font-weight:500}
+.header-link:hover{text-decoration:underline;text-underline-offset:3px}
+h2{font-size:18px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
+.sub{color:var(--muted);font-size:13px;line-height:1.75}
 .header-controls{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .theme-switcher{display:inline-flex;background:var(--surface-subtle);border:1px solid var(--line);border-radius:6px;padding:2px;gap:2px}
-.theme-btn{border:0;border-radius:4px;padding:5px 10px;background:transparent;color:var(--muted);font-size:11px;font-weight:500;cursor:pointer;transition:background .15s,color .15s;display:inline-flex;align-items:center;gap:5px}
+.theme-btn{border:0;border-radius:4px;padding:6px 10px;min-height:34px;background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:background .15s,color .15s;display:inline-flex;align-items:center;gap:5px}
 .theme-btn:hover{color:var(--ink);background:transparent}
 .theme-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .theme-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.theme-btn[aria-pressed="true"] .theme-dot{outline:2px solid var(--accent-fg);outline-offset:1px}
 main{max-width:1440px;margin:32px auto;padding:0 5vw;overflow-x:hidden;width:100%}
 .workflow{display:flex;gap:16px;padding:0 0 24px;color:var(--muted);font-size:12px;align-items:center}
 .workflow span:nth-child(odd){padding:3px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:500}
 .grid{display:grid;grid-auto-flow:dense;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px;min-width:0}
-button{border:1px solid var(--line);border-radius:6px;padding:9px 14px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;font-size:12px;font-weight:500;transition:background .15s,border-color .15s,transform .15s}
+button{border:1px solid var(--line);border-radius:6px;padding:9px 14px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;font-size:14px;font-weight:500;min-height:40px;transition:background .15s,border-color .15s,transform .15s}
 button:hover{background:var(--surface-subtle);border-color:var(--line-strong)}
 button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
 button.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
@@ -151,11 +158,11 @@ button:focus-visible,.mod:focus-visible,summary:focus-visible{outline:2px solid 
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
 input,textarea,select{font:inherit;background:var(--surface-subtle);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;transition:border-color .15s}
-label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;font-weight:500}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:500}
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--focus-ring)}
 .categories{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);margin-top:16px;padding-bottom:1px}
-.category{border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 10px;background:transparent;color:var(--muted);font-weight:500}
+.category{border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 10px;min-height:44px;background:transparent;color:var(--muted);font-weight:500}
 .category:hover{background:transparent;color:var(--ink)}
 .category[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent);font-weight:600}
 .category span{font:10px 'Geist Mono','SF Mono',monospace;margin-left:5px;padding:1px 5px;border-radius:999px;background:var(--surface-subtle);color:var(--muted)}
@@ -164,28 +171,32 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--focus-ri
 .mod{display:block;text-align:left;width:100%;padding:15px 12px;border:0;border-bottom:1px solid var(--line);cursor:pointer;border-radius:0;background:var(--surface);color:var(--ink)}
 .mod:hover{background:var(--surface-subtle)}
 .mod.selected{background:var(--selected-bg);border-left:3px solid var(--selected-border);padding-left:9px}
-.mod strong{display:block;font-size:13px;font-weight:600;line-height:1.5;margin-bottom:5px}
-.badge{display:inline-block;background:var(--surface-subtle);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:10px;font-weight:500}
+.mod strong{display:block;font-size:14px;font-weight:600;line-height:1.5;margin-bottom:5px}
+.badge{display:inline-block;background:var(--surface-subtle);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:500}
 .badge.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-border)}
 .badge.info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-border)}
 .badge.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-border)}
 .badge.err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-border)}
 .badge.purple{background:var(--purple-bg);color:var(--purple-fg);border-color:var(--purple-border)}
-.empty{padding:40px 18px;color:var(--muted);line-height:1.85;text-align:center;font-size:13px}
+.empty{padding:40px 18px;color:var(--muted);line-height:1.85;text-align:center;font-size:14px}
+.empty-steps{list-style:none;counter-reset:step;margin:0 auto;padding:0;max-width:24rem;text-align:left;display:grid;gap:12px}
+.empty-steps li{counter-increment:step;display:flex;gap:12px;align-items:baseline;color:var(--ink)}
+.empty-steps li:before{content:counter(step);flex:none;width:24px;height:24px;border-radius:999px;display:inline-grid;place-items:center;font:600 12px/1 'SF Mono',monospace;background:var(--selected-bg);color:var(--accent);border:1px solid var(--selected-border)}
+.empty-lead{margin:0 0 16px;text-align:center}
 .path{font:12px/1.75 'Geist Mono','SF Mono',monospace;color:var(--muted);word-break:break-all}
-.notice{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:6px;padding:13px 15px;color:var(--warn-fg);font-size:12px;line-height:1.75;margin:16px 0}
+.notice{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:6px;padding:13px 15px;color:var(--warn-fg);font-size:13px;line-height:1.75;margin:16px 0}
 a{color:var(--accent)}
 .wide{margin-top:20px}
-table{width:100%;border-collapse:collapse;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{text-align:left;padding:13px 8px;border-bottom:1px solid var(--line)}
-th{font-size:11px;color:var(--muted);font-weight:500}
+th{font-size:12px;color:var(--muted);font-weight:500}
 .logs{background:var(--surface-subtle);color:var(--ink);padding:18px;border:1px solid var(--line);border-radius:6px;white-space:pre-wrap;max-height:230px;overflow:auto;font:12px/1.85 'Geist Mono','SF Mono',monospace}
-.status{font-size:11px;color:var(--muted)}
-#toast{display:none;padding:12px 16px;background:var(--info-bg);color:var(--info-fg);border:1px solid var(--info-border);border-radius:6px;margin-bottom:20px;font-size:12px}
+.status{font-size:12px;color:var(--muted)}
+#toast{display:none;padding:12px 16px;background:var(--info-bg);color:var(--info-fg);border:1px solid var(--info-border);border-radius:6px;margin-bottom:20px;font-size:13px}
 details{border-bottom:1px solid var(--line);padding-bottom:14px}
-details summary{cursor:pointer;font-size:13px;font-weight:600;list-style:none}
+details summary{cursor:pointer;font-size:14px;min-height:32px;display:flex;align-items:center;justify-content:space-between;font-weight:600;list-style:none}
 details summary::-webkit-details-marker{display:none}
-details summary:after{content:'+';float:right;color:var(--accent);font-family:'SF Mono',monospace;font-weight:600}
+details summary:after{content:'+';margin-left:auto;padding-left:8px;color:var(--accent);font-family:'SF Mono',monospace;font-weight:600}
 details[open]>summary:after{content:'−'}
 details.collapsible-panel{padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
 details.collapsible-panel>summary.panel-summary{padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;user-select:none;transition:background .15s}
@@ -193,9 +204,22 @@ details.collapsible-panel>summary.panel-summary:hover{background:var(--surface-s
 details.collapsible-panel>summary.panel-summary:after{float:none;font-size:16px;line-height:1;margin-left:8px}
 details.collapsible-panel[open]>summary.panel-summary{border-bottom:1px solid var(--line);background:var(--surface-subtle)}
 .panel-summary-main{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;flex:1}
-.panel-summary-main h2{margin:0;font-size:15px}
+.panel-summary-main h2{margin:0;font-size:17px}
+details.collapsible-panel>summary[aria-disabled="true"]{cursor:not-allowed}
+details.collapsible-panel>summary[aria-disabled="true"]:after{color:var(--muted)}
 .panel-body{padding:22px 24px}
-footer{padding:28px 0;color:var(--muted);font-size:11px}
+footer{padding:28px 0;color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+.footer-link{border:0;background:transparent;padding:0 4px;min-height:44px;color:var(--muted);font-size:12px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.footer-link:hover{background:transparent;color:var(--ink)}
+.footer-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#entry_summary_hint[data-state="error"]{color:var(--err-fg);font-weight:600}
+.link-status{margin:8px 0 4px}
+.link-status[data-state="error"]{padding:10px 12px;border-radius:6px;background:var(--err-bg);color:var(--err-fg);border:1px solid var(--err-border)}
+.link-status[data-state="busy"]:before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid var(--line-strong);border-top-color:var(--accent);animation:spin .8s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lookup-field{display:flex;gap:10px;align-items:stretch}
+.lookup-field input{flex:1;min-width:0}
+.lookup-field button{flex:none}
 .count-bar{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .library-note{margin:8px 0 14px}
 .translation-counts{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);margin:20px 0}
@@ -214,6 +238,7 @@ dialog::backdrop{background:var(--backdrop)}
 .selected-path-box{background:var(--surface-subtle);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:10px 0}
 @media(max-width:500px){.translation-counts div{padding:10px 4px}.translation-counts b{font-size:18px}}
 @media(max-width:850px){.grid{grid-template-columns:1fr}main{padding:0 20px;margin-top:24px}.card{padding:20px}.workflow{flex-wrap:wrap;gap:10px}header{padding:18px 20px;flex-direction:column;align-items:flex-start;gap:14px}.header-controls{align-items:flex-start;width:100%}table{display:block;overflow:auto}}
+@media(max-width:640px){.header-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}.brand img{width:32px;height:32px}.header-controls{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px}.language-control>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.language-control select{min-height:44px}.theme-btn{font-size:0;gap:0;min-width:44px;min-height:40px;justify-content:center}.theme-dot{width:12px;height:12px}.header-controls #language_hint{flex-basis:100%;margin:0}.lookup-field{flex-direction:column}.lookup-field button{width:100%;min-height:44px}footer{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .entry-browser{scroll-margin-top:20px}
@@ -240,6 +265,7 @@ dialog::backdrop{background:var(--backdrop)}
 .entry-badge.untranslated{background:var(--purple-bg);color:var(--purple-fg);border-color:var(--purple-border)}
 .entry-badge.format_error{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-border)}
 .entry-badge.needs_update{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-border)}
+.entry-badge.ai_failed{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-border)}
 .entry-error{font-size:11px;line-height:1.75;color:var(--err-fg);margin-top:8px}
 .entry-pagination{margin-top:18px}
 #entry_note{margin-bottom:12px}
@@ -295,7 +321,7 @@ dialog::backdrop{background:var(--backdrop)}
 .workflow span[data-workflow-step]{cursor:pointer;transition:border-color .15s,background .15s}
 .workflow span[data-workflow-step]:hover{border-color:var(--accent);color:var(--accent)}
 .card{border-radius:12px;box-shadow:0 4px 20px -2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.03)}
-.eyebrow-slogan{font-size:11px;font-weight:500;padding:2px 9px;border-radius:999px;background:var(--purple-bg);color:var(--purple-fg);border:1px solid var(--purple-border)}
+.eyebrow-slogan{font-size:12px;font-weight:600;color:var(--accent)}
 .lookup-actions{display:flex;gap:10px;align-items:center;margin-top:12px;margin-bottom:4px;flex-wrap:wrap}
 .tutorial-sidebar{position:fixed;bottom:24px;right:24px;width:min(380px,calc(100vw - 32px));max-height:76vh;z-index:850;background:var(--surface);color:var(--ink);border:2px solid var(--selected-border);border-radius:14px;padding:0;overflow:hidden;box-shadow:0 20px 45px -10px rgba(15,23,42,.26),0 0 0 1px var(--line);display:flex;flex-direction:column}
 .tutorial-header{padding:14px 18px;border-bottom:1px solid var(--line);background:var(--surface-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -315,7 +341,7 @@ dialog::backdrop{background:var(--backdrop)}
 .wordcloud-chip small{font:10px 'SF Mono',monospace;color:var(--muted)}
 .glossary-table-wrap{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:10px}
 .glossary-table input[type="text"]{padding:6px 8px;font-size:12px}
-.language-control{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);max-width:100%}.language-control select{width:auto;min-width:130px;margin:0}.header-controls #language_hint{max-width:340px;text-align:right;font-size:11px}@media(max-width:640px){.language-control{flex-wrap:wrap}.header-controls #language_hint{text-align:left}}
+.language-control{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);max-width:100%}.language-control select{width:auto;min-width:130px;margin:0}.header-controls #language_hint{max-width:340px;text-align:right;font-size:11px}@media(max-width:640px){.language-control{flex-wrap:wrap}.header-controls #language_hint{text-align:left}}
 .language-add-bar{position:relative;margin-top:4px;display:flex;justify-content:flex-end}
 .lang-add-btn{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;border-radius:4px;border:1px dashed var(--line-strong);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s}
 .lang-add-btn:hover{color:var(--accent);border-color:var(--accent);background:var(--selected-bg)}
@@ -340,9 +366,8 @@ dialog::backdrop{background:var(--backdrop)}
 </style>
 <header>
   <div>
-    <div class="eyebrow" style="display:flex;align-items:center;gap:10px"><img src="/assets/app-icon.svg" width="36" height="36" alt="Paradox AI Translator 图标"><span>Paradox AI Translator</span><span class="eyebrow-slogan">Your world, Your word!</span></div>
-    <h1>Paradox AI Translator</h1>
-    <div class="sub" data-i18n="header.sub">面向五款 Paradox 游戏的创意工坊汉化工作台：保留变量、颜色与格式标记，只在英文哈希仍然匹配时复用旧译文。</div>
+    <div class="brand"><img src="/assets/app-icon.svg" width="40" height="40" alt=""><h1 data-i18n="app.title">ModLingo</h1><p class="brand-tagline" data-i18n-skip>Your world, Your word!</p></div>
+    <div class="sub header-desc" data-i18n="header.sub">面向五款 Paradox 游戏的创意工坊汉化工作台：保留变量、颜色与格式标记，只在英文哈希仍然匹配时复用旧译文。</div>
   </div>
   <div class="header-controls">
     <label class="language-control" for="workshop_language"><span data-i18n="header.lang_label">界面与翻译语言</span>
@@ -373,9 +398,9 @@ dialog::backdrop{background:var(--backdrop)}
       </div>
     </div>
     <div class="theme-switcher" id="theme_switcher" role="group" aria-label="界面主题配色">
-      <button type="button" class="theme-btn" data-theme-opt="light" aria-pressed="true"><span class="theme-dot" style="background:#4f46e5"></span><span data-i18n="header.theme_light">极简日间</span></button>
-      <button type="button" class="theme-btn" data-theme-opt="dark" aria-pressed="false"><span class="theme-dot" style="background:#818cf8"></span><span data-i18n="header.theme_dark">极简夜间</span></button>
-      <button type="button" class="theme-btn" data-theme-opt="hc-light" aria-pressed="false"><span class="theme-dot" style="background:#047857"></span><span data-i18n="header.theme_hc_light">高对比日间</span></button>
+      <button type="button" class="theme-btn" data-theme-opt="light" aria-pressed="true"><span class="theme-dot" style="background:#0f766e"></span><span data-i18n="header.theme_light">极简日间</span></button>
+      <button type="button" class="theme-btn" data-theme-opt="dark" aria-pressed="false"><span class="theme-dot" style="background:#2dd4bf"></span><span data-i18n="header.theme_dark">极简夜间</span></button>
+      <button type="button" class="theme-btn" data-theme-opt="hc-light" aria-pressed="false"><span class="theme-dot" style="background:#111827;box-shadow:inset 0 0 0 1px #94a3b8"></span><span data-i18n="header.theme_hc_light">高对比日间</span></button>
       <button type="button" class="theme-btn" data-theme-opt="hc-dark" aria-pressed="false"><span class="theme-dot" style="background:#22d3ee"></span><span data-i18n="header.theme_hc_dark">高对比夜间</span></button>
     </div>
     <div class="row">
@@ -397,13 +422,13 @@ dialog::backdrop{background:var(--backdrop)}
 <div class="action-group"><div class="action-caption" data-i18n="caption.local_files">本地文件</div><div class="action-row" role="group" aria-label="查看本地文件"><button id="open" data-i18n="btn.open_folder">打开 Mod 文件夹</button><button id="browse_entries" data-i18n="entry.browse_btn">查看 / 修改文件条目</button></div></div>
 <div class="action-group"><div class="action-caption" data-i18n="caption.generate_export">生成与导出</div><div class="action-row" role="group" aria-label="生成与导出"><button id="generate_mod" class="primary" data-i18n="btn.generate_mod">生成翻译 Mod</button><button id="export_btn" data-i18n="btn.export_zip">导出中文 + 哈希 (.zip)</button></div></div>
 <div class="action-group action-group-danger"><div class="action-caption" data-i18n="workbench.cleanup_title">清理本机翻译</div><div class="action-row action-row-single" role="group" aria-label="清除翻译"><button id="clear_translations" class="danger-action" data-i18n="btn.clear_translations">清除翻译文件</button></div></div>
-</div><div class="sub" style="margin-top:12px" data-i18n="workbench.fail_detail">解析或翻译失败的行保留英文，其余条目继续翻译；任务结束显示报错行数与位置。Steam 更新可能覆盖回写文件，可从备份再次复制。</div></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><details id="settings"><summary data-i18n="settings.title">API 与 Steam 库设置</summary><label for="storage_mode" data-i18n="settings.storage_location">配置保存位置</label><div class="row"><select id="storage_mode" class="grow" style="width:auto"><option value="user" data-i18n="settings.user_dir">用户文件夹</option><option value="portable" data-i18n="settings.portable_dir">程序所在文件夹</option></select><button id="switch_storage" data-i18n="btn.switch_storage">切换保存位置</button></div><div id="config_location" class="path" style="margin-top:10px"></div><div class="sub" data-i18n="settings.storage_hint">切换时复制当前配置和已保存的接口；同名但内容不同的旧接口会保留为另一份配置。翻译缓存和备份继续保存在数据目录。</div><label for="profile_select" data-i18n="settings.saved_profiles">已保存的 API 配置</label><div class="row"><select id="profile_select" class="grow" style="width:auto" aria-label="已保存的 API 配置"><option value="" data-i18n="settings.select_profile">选择已保存的配置</option></select><button id="switch_profile" data-i18n="btn.switch_profile">使用此配置</button></div><label for="config_name" data-i18n="settings.profile_name_label">配置名称（保存同名时更新，可保存多个模型）</label><input id="config_name" data-i18n-ph="settings.profile_name_ph" placeholder="例如：日常翻译、备用接口"><label data-i18n="settings.provider_label">提供商名称（可留空自动命名）</label><input id="provider" data-i18n-ph="settings.provider_ph" placeholder="填写你的 API 提供商名称"><label data-i18n="settings.api_format">接口格式</label><input value="OpenAI 兼容 · Chat Completions" data-i18n-val="settings.api_format_value" disabled><div class="field-grid"><div><label>Base URL</label><input id="base_url" placeholder="https://api.openai.com/v1"></div><div><label data-i18n="settings.model_name">模型名称</label><input id="model" placeholder="gpt-4.1-mini"></div></div><label data-i18n="settings.api_key_label">API Key（留空保留已保存的密钥）</label><input id="api_key" type="password" autocomplete="new-password" placeholder="尚未设置"><div class="field-grid"><div><label data-i18n="settings.batch_size">每批文本数</label><input id="batch_size" type="number" min="1" max="50"></div><div><label data-i18n="settings.concurrency">并发请求数</label><input id="concurrency" type="number" min="1" max="10"></div></div><label data-i18n="settings.extra_libraries_label">额外 Steam 库目录（每行一个，可填 workshop/content）</label><textarea id="libraries" rows="2" placeholder="/Volumes/Games/SteamLibrary"></textarea><div class="row" style="margin-top:12px"><button id="save" data-i18n="btn.save_config">保存配置</button><span class="sub" data-i18n="settings.api_key_hint">API Key 保存到本机 JSON，不返回浏览器。</span></div></details></section></div>
+</div><div class="sub" style="margin-top:12px" data-i18n="workbench.fail_detail">解析或翻译失败的行保留英文，其余条目继续翻译；任务结束显示报错行数与位置。Steam 更新可能覆盖回写文件，可从备份再次复制。</div></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><details id="settings"><summary data-i18n="settings.title">API 与 Steam 库设置</summary><label for="storage_mode" data-i18n="settings.storage_location">配置保存位置</label><div class="row"><select id="storage_mode" class="grow" style="width:auto"><option value="user" data-i18n="settings.user_dir">用户文件夹</option><option value="portable" data-i18n="settings.portable_dir">程序所在文件夹</option></select><button id="switch_storage" data-i18n="btn.switch_storage">切换保存位置</button></div><div id="config_location" class="path" style="margin-top:10px"></div><div class="sub" data-i18n="settings.storage_hint">切换时复制当前配置和已保存的接口；同名但内容不同的旧接口会保留为另一份配置。翻译缓存和备份继续保存在数据目录。</div><label for="profile_select" data-i18n="settings.saved_profiles">已保存的 API 配置</label><div class="row"><select id="profile_select" class="grow" style="width:auto" aria-label="已保存的 API 配置"><option value="" data-i18n="settings.select_profile">选择已保存的配置</option></select><button id="switch_profile" data-i18n="btn.switch_profile">使用此配置</button></div><label for="config_name" data-i18n="settings.profile_name_label">配置名称（保存同名时更新，可保存多个模型）</label><input id="config_name" data-i18n-ph="settings.profile_name_ph" placeholder="例如：日常翻译、备用接口"><label data-i18n="settings.provider_label">提供商名称（可留空自动命名）</label><input id="provider" data-i18n-ph="settings.provider_ph" placeholder="填写你的 API 提供商名称"><label for="api_format" data-i18n="settings.api_format">接口格式</label><select id="api_format"><option value="openai">OpenAI 兼容 · Chat Completions</option><option value="responses">OpenAI · Responses</option><option value="anthropic">Anthropic · Messages</option></select><div class="field-grid"><div><label>Base URL</label><input id="base_url" placeholder="https://api.openai.com/v1"></div><div><label data-i18n="settings.model_name">模型名称</label><div class="row"><input id="model" class="grow" list="available_models" data-i18n-ph="settings.model_ph" placeholder="填写模型名称"><button type="button" id="read_models" data-i18n="settings.read_models">读取模型</button></div><datalist id="available_models"></datalist></div></div><label data-i18n="settings.api_key_label">API Key（留空保留已保存的密钥）</label><input id="api_key" type="password" autocomplete="new-password" placeholder="尚未设置"><div class="field-grid"><div><label data-i18n="settings.batch_size">每批文本数</label><input id="batch_size" type="number" min="1" max="50"></div><div><label data-i18n="settings.concurrency">并发请求数</label><input id="concurrency" type="number" min="1" max="10"></div></div><label data-i18n="settings.extra_libraries_label">额外 Steam 库目录（每行一个，可填 workshop/content）</label><textarea id="libraries" rows="2" placeholder="/Volumes/Games/SteamLibrary"></textarea><div class="row" style="margin-top:12px"><button id="save" data-i18n="btn.save_config">保存配置</button><span class="sub" data-i18n="settings.api_key_hint">API Key 保存到本机 JSON，不返回浏览器。</span></div></details></section></div>
 
 <details class="card wide collapsible-panel entry-browser" id="entry_browser" aria-labelledby="entry_title">
   <summary class="panel-summary">
     <div class="panel-summary-main">
       <h2 id="entry_title" tabindex="-1" data-i18n="entry.title">条目浏览库（查看 / 修改文件）</h2>
-      <span class="sub" data-i18n="entry.subtitle">默认收起 · 点击展开查看键值、排查报错或直接修改原文件行</span>
+      <span class="sub" id="entry_summary_hint" data-i18n="entry.summary_hint_locked">选择 Mod 后展开：查看键值、排查报错或直接修改原文件行</span>
     </div>
     <span class="status" id="entry_loading" role="status"></span>
   </summary>
@@ -426,7 +451,7 @@ dialog::backdrop{background:var(--backdrop)}
   <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
     <div><div id="app_build" data-i18n="entry.app_build">条目浏览库 · 正在连接后台</div><div id="storage"></div></div>
     <div class="footer-links">
-      <span>Paradox AI Translator</span>
+      <span>ModLingo</span>
       <span class="sep">·</span>
       <a href="https://github.com/sdloghub/paradox-ai-translator" target="_blank" rel="noopener noreferrer" class="footer-github">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -624,7 +649,7 @@ function escapeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function ask(message,label){if(!label)label=window.t('dialog.confirm_btn','确认执行');return new Promise(resolve=>{const dialog=$('confirmation');$('confirmation_text').textContent=message;$('confirm_action').textContent=label;$('confirm_action').className=label===window.t('dialog.confirm_translate','确认翻译')?'ai-action':(label.includes('清除')||label.includes('删除')||label.includes('Clear')||label.includes('Delete'))?'danger-action':'primary';$('cancel_action').onclick=()=>{dialog.close();resolve(false);};$('confirm_action').onclick=()=>{dialog.close();resolve(true);};dialog.oncancel=()=>resolve(false);dialog.showModal();});}
 function toast(message){$('toast').textContent=message;$('toast').style.display='block';}
 async function api(path,body){const r=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:{'X-App-Token':token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.error||'请求失败');return data;}
-function statsText(mod){const c=mod.counts;if(!c)return window.t('stats.unscanned','未扫描');if(c.error)return window.t('stats.scan_failed','扫描失败：'+c.error,{error:c.error});const prefix=mod.scan_state==='待复查'?window.t('stats.needs_review_prefix','待复查 · 上次结果：'):'';const parseErr=c.parse_errors?' · '+window.t('stats.parse_errors','格式报错 '+c.parse_errors+' 行',{count:c.parse_errors}):'';return `${prefix}${window.t('stats.deployed','已翻译')} ${c.deployed??c.translated} · ${window.t('stats.cached','已缓存')} ${c.cached||0} · ${window.t('stats.untranslated','未翻译')} ${c.untranslated-(c.needs_update||0)} · ${window.t('stats.needs_update','需更新')} ${c.needs_update||0}${parseErr}`;}
+function statsText(mod){const c=mod.counts;if(!c)return window.t('stats.unscanned','未扫描');if(c.error)return window.t('stats.scan_failed','扫描失败：'+c.error,{error:c.error});const prefix=mod.scan_state==='待复查'?window.t('stats.needs_review_prefix','待复查 · 上次结果：'):'';const aiFailed=c.ai_failed?' · '+window.t('stats.ai_failed','AI 失败 {count} 条',{count:c.ai_failed}):'';const parseErr=c.parse_errors?' · '+window.t('stats.parse_errors','格式报错 '+c.parse_errors+' 行',{count:c.parse_errors}):'';return `${prefix}${window.t('stats.deployed','已翻译')} ${c.deployed??c.translated} · ${window.t('stats.cached','已缓存')} ${c.cached||0} · ${window.t('stats.untranslated','未翻译')} ${c.untranslated-(c.needs_update||0)} · ${window.t('stats.needs_update','需更新')} ${c.needs_update||0}${aiFailed}${parseErr}`;}
 
 function modJob(id=selected){return state?.jobs?.[id]||{running:false,kind:'',messages:[],result:null,error:null};}
 function globalBusy(){return !!state?.jobs?.__global__?.running&&state.jobs.__global__.kind!=='scan';}
@@ -664,7 +689,7 @@ function renderMods(){
       if(ga!==gb)return ga-gb;
       return String(a.title||'').localeCompare(String(b.title||''),'zh-CN')||String(a.uid).localeCompare(String(b.uid));
     });
-  const emptyMsg=!activeGame?window.t('mods.empty_no_game','选择上方游戏分类，查看该游戏的本机模组。'):query?window.t('mods.empty_no_match','当前游戏中没有匹配的模组。'):window.t('mods.empty_no_scanned','该游戏暂无已扫描模组。可点击「刷新目录」。');
+  const emptyMsg=!activeGame?window.t('mods.empty_no_game','选择上方游戏分类，查看该游戏的本机模组。'):query?window.t('mods.empty_no_match','当前游戏中没有匹配的模组。'):window.serverWorkshopLinks?window.t('mods.empty_no_server_mod','该游戏暂无服务器 Mod。粘贴上方创意工坊链接查询。'):window.t('mods.empty_no_scanned','该游戏暂无已扫描模组。可点击「刷新目录」。');
   $('mods').innerHTML=mods.map(m=>`<button class="mod ${selected===m.id?'selected':''}" data-id="${escapeText(m.id)}" aria-pressed="${selected===m.id}"><strong>${escapeText(m.title)}</strong><div class="row sub"><span>UID ${escapeText(m.uid)}</span>${modJob(m.id).running?`<span class="badge info">${window.t('badge.running','任务进行中')}</span>`:modStatusBadge(m)}<span class="badge info">${escapeText(m.name_source)}</span>${m.translated?`<span class="badge purple">${window.t('badge.backed_up','已有备份')}</span>`:''}</div><div class="sub">${escapeText(statsText(m))}</div></button>`).join('')||`<div class="empty">${emptyMsg}</div>`;
   $('count').textContent=activeGame?window.t('mods.count_summary','本地清单 {total} 个 · {game} {count} 个',{total:state.mods.length,game:getGameName(activeGame),count:mods.length}):window.t('mods.count_select_game','本地清单 {total} 个 · 请选择游戏',{total:state.mods.length});
   document.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>{selected=e.dataset.id;renderMods();renderSelection();});
@@ -673,12 +698,12 @@ function renderMods(){
 function revealMods(){if(document.querySelector('.mod')&&window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)gsap.fromTo('.mod',{opacity:0,y:5},{opacity:1,y:0,duration:.3,stagger:.025,overwrite:true});}
 
 function openSteam(mod){if(steamWindow&&!steamWindow.closed){try{steamWindow.location.href=mod.url;steamWindow.focus();return;}catch(e){}}steamWindow=window.open(mod.url,'WorkshopSteamPreview');if(!steamWindow)toast('浏览器阻止了 Steam 窗口，请允许本机页面打开弹出窗口。');}
-function renderSelection(){renderHistory();renderTaskLogs();if(window.syncEntryBrowser)window.syncEntryBrowser();const mod=state.mods.find(m=>m.id===selected);$('actions').hidden=!mod;if(!mod){$('selection').className='empty';$('selection').textContent=window.t('mods.selection_empty','在左侧选择一个 Mod，查看路径并开始翻译。');updateControls();return;}const cache=mod.cache_selection||{enabled:true,version_id:null,versions:[]};$('use_cache').checked=cache.enabled;$('cache_version').innerHTML='<option value="">'+window.t('cache.latest_default','最新缓存（默认）')+'</option>'+(cache.versions||[]).map(v=>`<option value="${v.id}">${window.t('cache.version_option','版本 {id} · {date} · {provider}',{id:v.id,date:escapeText(v.created_at),provider:escapeText(v.provider||window.t('cache.historical_provider','历史备份'))})}</option>`).join('');$('cache_version').value=cache.version_id??'';$('cache_version').disabled=!cache.enabled||modBusy();$('cache_details').hidden=!cache.enabled;$('cache_note').textContent=(cache.enabled?'已启用所选缓存，切换使用此 Mod 的上次扫描结果；文件变化后请重新扫描。':'缓存复用已关闭：已缓存条目改为未翻译，保留本机已有中文。')+' 仅校验本机英文哈希，无法检查 Steam 尚未安装的更新。';$('translation_notice').textContent=state.demo?'演示模式：遵循缓存选项，使用固定示例译文，不访问 Steam 或付费模型。':(cache.enabled?'开始前自动整合已有中文和所选匹配缓存，只翻译缺失或原文变化的条目。':'缓存复用已关闭；保留本机已有中文，其余条目重新请求 AI 翻译。')+' 英文会发送到配置的模型接口，可能产生费用。完成后备份并回写；失败行保留英文。';$('selection').className='';$('selection').innerHTML=`<h2>${escapeText(mod.title)}</h2><div class="sub">${escapeText(mod.game_title)} · UID ${escapeText(mod.uid)}</div><p class="path">${escapeText(mod.path)}</p><div class="sub">清单来源：${escapeText(mod.discovery_source||'历史记录，请刷新目录')}</div>${mod.steam_update_pending?'<div class="notice">Steam 清单显示有待安装更新。当前统计与翻译针对本机已安装版本，请先在 Steam 完成更新，再刷新目录和扫描此 Mod。</div>':''}${mod.counts&&!mod.counts.error?`<div class="translation-summary"><div class="translation-total"><b>${mod.counts.total}</b><span>${window.t('stats.total_entries','总条目')}</span></div><div class="translation-counts"><div><b>${mod.counts.deployed??mod.counts.translated}</b><span>${window.t('stats.deployed','已翻译')}</span></div><div><b>${mod.counts.cached||0}</b><span>${window.t('stats.cached','已缓存')}</span></div><div><b>${mod.counts.untranslated-(mod.counts.needs_update||0)}</b><span>${window.t('stats.untranslated','未翻译')}</span></div><div><b>${mod.counts.needs_update||0}</b><span>${window.t('stats.needs_update','需更新')}</span></div><div><b>${mod.counts.parse_errors||0}</b><span>${window.t('stats.parse_errors','格式错误')}</span></div></div></div><div class="sub">${escapeText(statsText(mod))}</div><div class="sub">已缓存：英文哈希匹配、尚未写入本机 Mod 的译文。格式报错条目单独统计，翻译时保留英文原行。</div><div class="sub" style="margin:12px 0">来源：${escapeText((mod.counts.origins||[]).map(o=>o.name+'（'+o.count+' 条）').join('、')||window.t('stats.no_valid_trans','暂无有效译文'))}</div>`:`<div class="notice">${escapeText(statsText(mod))}</div>`}<button id="steam_preview" data-i18n="btn.steam_preview">打开 Steam 网页窗口 ↗</button>`;$('steam_preview').onclick=()=>openSteam(mod);if(typeof syncGlossaryControls==='function')syncGlossaryControls();updateControls();}
+function renderSelection(){renderHistory();renderTaskLogs();if(window.syncEntryBrowser)window.syncEntryBrowser();const mod=state.mods.find(m=>m.id===selected);$('actions').hidden=!mod;if(!mod){$('selection').className='empty';const steps=window.serverWorkshopLinks?[window.t('mods.step_web_1','粘贴创意工坊链接并查询 Mod'),window.t('mods.step_2','点击「扫描此 Mod」读取条目'),window.t('mods.step_web_3','填写本次 API，开始翻译')]:[window.t('mods.step_local_1','选择游戏分类，在左侧选中 Mod'),window.t('mods.step_2','点击「扫描此 Mod」读取条目'),window.t('mods.step_local_3','保存 API 设置，开始翻译')];$('selection').innerHTML='<p class="empty-lead">'+escapeText(window.t('mods.steps_lead','还没有选中 Mod。按三步开始：'))+'</p><ol class="empty-steps">'+steps.map(s=>'<li>'+escapeText(s)+'</li>').join('')+'</ol>';updateControls();return;}const cache=mod.cache_selection||{enabled:true,version_id:null,versions:[]};$('use_cache').checked=cache.enabled;$('cache_version').innerHTML='<option value="">'+window.t('cache.latest_default','最新缓存（默认）')+'</option>'+(cache.versions||[]).map(v=>`<option value="${v.id}">${window.t('cache.version_option','版本 {id} · {date} · {provider}',{id:v.id,date:escapeText(v.created_at),provider:escapeText(v.provider||window.t('cache.historical_provider','历史备份'))})}</option>`).join('');$('cache_version').value=cache.version_id??'';$('cache_version').disabled=!cache.enabled||modBusy();$('cache_details').hidden=!cache.enabled;$('cache_note').textContent=(cache.enabled?'已启用所选缓存，切换使用此 Mod 的上次扫描结果；文件变化后请重新扫描。':'缓存复用已关闭：已缓存条目改为未翻译，保留本机已有中文。')+' 仅校验本机英文哈希，无法检查 Steam 尚未安装的更新。';$('translation_notice').textContent=state.demo?'演示模式：遵循缓存选项，使用固定示例译文，不访问 Steam 或付费模型。':(cache.enabled?'开始前自动整合已有中文和所选匹配缓存，只翻译缺失或原文变化的条目。':'缓存复用已关闭；保留本机已有中文，其余条目重新请求 AI 翻译。')+' 英文会发送到配置的模型接口，可能产生费用。完成后备份并回写；失败行保留英文。';$('selection').className='';$('selection').innerHTML=`<h2>${escapeText(mod.title)}</h2><div class="sub">${escapeText(mod.game_title)} · UID ${escapeText(mod.uid)}</div><p class="path">${escapeText(mod.path)}</p><div class="sub">清单来源：${escapeText(mod.discovery_source||'历史记录，请刷新目录')}</div>${mod.steam_update_pending?'<div class="notice">Steam 清单显示有待安装更新。当前统计与翻译针对本机已安装版本，请先在 Steam 完成更新，再刷新目录和扫描此 Mod。</div>':''}${mod.counts&&!mod.counts.error?`<div class="translation-summary"><div class="translation-total"><b>${mod.counts.total}</b><span>${window.t('stats.total_entries','总条目')}</span></div><div class="translation-counts"><div><b>${mod.counts.deployed??mod.counts.translated}</b><span>${window.t('stats.deployed','已翻译')}</span></div><div><b>${mod.counts.cached||0}</b><span>${window.t('stats.cached','已缓存')}</span></div><div><b>${mod.counts.untranslated-(mod.counts.needs_update||0)}</b><span>${window.t('stats.untranslated','未翻译')}</span></div><div><b>${mod.counts.needs_update||0}</b><span>${window.t('stats.needs_update','需更新')}</span></div><div><b>${mod.counts.parse_errors||0}</b><span>${window.t('stats.parse_errors','格式错误')}</span></div></div></div><div class="sub">${escapeText(statsText(mod))}</div><div class="sub">已缓存：英文哈希匹配、尚未写入本机 Mod 的译文。格式报错条目单独统计，翻译时保留英文原行。</div><div class="sub" style="margin:12px 0">来源：${escapeText((mod.counts.origins||[]).map(o=>o.name+'（'+o.count+' 条）').join('、')||window.t('stats.no_valid_trans','暂无有效译文'))}</div>`:`<div class="notice">${escapeText(statsText(mod))}</div>`}<button id="steam_preview" data-i18n="btn.steam_preview">打开 Steam 网页窗口 ↗</button>`;$('steam_preview').onclick=()=>openSteam(mod);if(typeof syncGlossaryControls==='function')syncGlossaryControls();updateControls();}
 const expandedHistoryMods=new Set();
 function renderHistory(){const mod=state.mods.find(m=>m.id===selected);const ready=!!mod&&(state.analyzed_mod_ids||[]).includes(mod.id)&&mod.scan_state==='已扫描'&&!mod.counts?.error;$('history_panel').hidden=!ready;const entries=ready?(state.history||[]).filter(v=>v.mod_id===mod.id):[];if(!ready){$('history').innerHTML='';return;}$('nohistory').hidden=!!entries.length;$('nohistory').textContent=window.t('mods.nohistory_empty','该 Mod 暂无历史备份；翻译完成后会自动保存在这里。');const groupsMap=new Map();for(const v of entries){if(!groupsMap.has(v.mod_id))groupsMap.set(v.mod_id,[]);groupsMap.get(v.mod_id).push(v);}const groups=Array.from(groupsMap.entries());$('history').innerHTML=groups.map(([modId,versions])=>{const latest=versions[0];const isOpen=expandedHistoryMods.has(modId);return `<details class="history-mod-group" data-history-mod="${escapeText(modId)}" ${isOpen?'open':''}><summary class="history-mod-summary"><div class="grow"><strong>${escapeText(latest.title)} · 翻译版本</strong><div class="row sub" style="margin-top:4px"><span>UID ${escapeText(latest.uid)}</span><span class="badge info">${window.t('badge.history_versions','共 {count} 个版本',{count:versions.length})}</span><span class="badge ok">${escapeText(latest.status)}</span><span>最新备份：${escapeText(new Date(latest.created_at).toLocaleString())}</span></div></div></summary><div class="history-mod-versions"><table><thead><tr><th>翻译版本 / 来源</th><th>备份时间</th><th>状态</th><th>操作</th></tr></thead><tbody>${versions.map(v=>`<tr><td><strong>版本 #${v.version_id}</strong><br><span class="sub">来源：${escapeText(v.provider||window.t('cache.historical_provider','历史版本'))}</span></td><td>${escapeText(new Date(v.created_at).toLocaleString())}</td><td><span class="badge ok">${escapeText(v.status)}</span></td><td><button data-version="${v.version_id}" data-mod="${escapeText(v.mod_id)}" ${modBusy(modId)||!state.mods.some(m=>m.id===v.mod_id)?'disabled':''}>一键复制中文文件</button> <button class="danger-action" data-delete-version="${v.version_id}" data-mod="${escapeText(v.mod_id)}" ${modBusy(modId)?'disabled':''}>删除缓存</button></td></tr>`).join('')}</tbody></table></div></details>`;}).join('');document.querySelectorAll('[data-history-mod]').forEach(d=>d.ontoggle=()=>{if(d.open)expandedHistoryMods.add(d.dataset.historyMod);else expandedHistoryMods.delete(d.dataset.historyMod);});document.querySelectorAll('[data-version]').forEach(b=>b.onclick=async()=>{const mod=state.mods.find(m=>m.id===b.dataset.mod);if(!await ask(`将此版本中文文件复制到「${mod.title}」的本机目录？\n${mod.path}\n已有同名文件会先备份。`))return;try{await api('restore',{id:b.dataset.mod,version_id:Number(b.dataset.version)});await refresh();}catch(e){toast(e.message);}});}
 document.addEventListener('click',async event=>{const button=event.target.closest('[data-delete-version]');if(!button)return;const version=state.history.find(v=>v.version_id===Number(button.dataset.deleteVersion)&&v.mod_id===button.dataset.mod);if(!version)return;if(!await ask(`删除「${version.title}」的缓存版本 #${version.version_id}？\n来源：${version.provider||window.t('cache.historical_provider','历史版本')}\n将永久删除此版本的 SQL 备份记录和仅由此版本保留的缓存映射。其他版本和本机中文文件保留。`,window.t('dialog.confirm_delete_cache','确认删除缓存')))return;try{await api('delete-cache-version',{id:version.mod_id,version_id:version.version_id});await refresh();}catch(e){toast(e.message);}});
-async function refresh(){try{const previous=state;state=await api('state');if(!initialized){const c=state.config;$('storage_mode').value=state.config_storage.mode;for(const name of ['config_name','provider','base_url','model','batch_size','concurrency'])$(name).value=c[name];$('libraries').value=c.steam_libraries.join('\n');$('api_key').placeholder=c.has_api_key?window.t('settings.api_key_saved','已保存；留空保留'):window.t('settings.api_key_unset','尚未设置');initialized=true;}if(!previous||JSON.stringify(previous.profiles)!==JSON.stringify(state.profiles)){const chosen=$('profile_select').value;$('profile_select').innerHTML='<option value="">'+window.t('settings.profile_default','选择已保存的配置')+'</option>'+(state.profiles||[]).map(p=>`<option value="${escapeText(p.name)}">${escapeText(p.name)} · ${escapeText(p.model)}${p.has_api_key?'':' · '+window.t('settings.profile_no_key','未保存密钥')}</option>`).join('');$('profile_select').value=chosen;}if(state.demo){$('mode').textContent='演示模式 · 不调用付费接口';}$('app_build').textContent='版本：'+(state.app_version||'旧后台，请重新启动当前目录程序')+' · 程序目录：'+(state.program_dir||'未知');$('developer_exports').hidden=false;$('aggregate_export').checked=state.config.aggregate_export!==false;$('aggregate_location').textContent=state.aggregate_directory||state.data_dir+'/generated_mods';$('config_location').textContent='当前 config.json：'+state.config_storage.path;$('storage').textContent='翻译数据：'+state.data_dir+' · 当前配置：'+state.config_storage.path;if(!previous||JSON.stringify(previous.mods)!==JSON.stringify(state.mods)||JSON.stringify(previous.jobs)!==JSON.stringify(state.jobs)){renderMods();renderSelection();}if(!previous||JSON.stringify(previous.history)!==JSON.stringify(state.history)||JSON.stringify(previous.analyzed_mod_ids)!==JSON.stringify(state.analyzed_mod_ids)||JSON.stringify(previous.mods)!==JSON.stringify(state.mods)||JSON.stringify(previous.jobs)!==JSON.stringify(state.jobs)){renderHistory();}updateControls();
-$('app_build').textContent='Paradox AI Translator · Your world, Your word!'+(state.app_version?' · v'+state.app_version:'');$('storage').textContent='';
+async function refresh(){try{const previous=state;state=await api('state');if(!initialized){const c=state.config;$('storage_mode').value=state.config_storage.mode;for(const name of ['config_name','provider','api_format','base_url','model','batch_size','concurrency'])$(name).value=c[name];$('libraries').value=c.steam_libraries.join('\n');$('api_key').placeholder=c.has_api_key?window.t('settings.api_key_saved','已保存；留空保留'):window.t('settings.api_key_unset','尚未设置');initialized=true;}if(!previous||JSON.stringify(previous.profiles)!==JSON.stringify(state.profiles)){const chosen=$('profile_select').value;$('profile_select').innerHTML='<option value="">'+window.t('settings.profile_default','选择已保存的配置')+'</option>'+(state.profiles||[]).map(p=>`<option value="${escapeText(p.name)}">${escapeText(p.name)} · ${escapeText(p.model)}${p.has_api_key?'':' · '+window.t('settings.profile_no_key','未保存密钥')}</option>`).join('');$('profile_select').value=chosen;}if(state.demo){$('mode').textContent='演示模式 · 不调用付费接口';}$('app_build').textContent='版本：'+(state.app_version||'旧后台，请重新启动当前目录程序')+' · 程序目录：'+(state.program_dir||'未知');$('developer_exports').hidden=false;$('aggregate_export').checked=state.config.aggregate_export!==false;$('aggregate_location').textContent=state.aggregate_directory||state.data_dir+'/generated_mods';$('config_location').textContent='当前 config.json：'+state.config_storage.path;$('storage').textContent='翻译数据：'+state.data_dir+' · 当前配置：'+state.config_storage.path;if(!previous||JSON.stringify(previous.mods)!==JSON.stringify(state.mods)||JSON.stringify(previous.jobs)!==JSON.stringify(state.jobs)){renderMods();renderSelection();}if(!previous||JSON.stringify(previous.history)!==JSON.stringify(state.history)||JSON.stringify(previous.analyzed_mod_ids)!==JSON.stringify(state.analyzed_mod_ids)||JSON.stringify(previous.mods)!==JSON.stringify(state.mods)||JSON.stringify(previous.jobs)!==JSON.stringify(state.jobs)){renderHistory();}updateControls();
+$('app_build').textContent='ModLingo · Your world, Your word!'+(state.app_version?' · v'+state.app_version:'');$('storage').textContent='';
 const translateJobs=Object.entries(state.jobs||{}).filter(([id,j])=>id!=='__global__'&&j.kind==='translate');
 const running=translateJobs.filter(([,j])=>j.running);
 $('status').textContent=running.length?window.t('task.running_count',null,{count:running.length}):window.t('task.idle','待命');
@@ -697,7 +722,35 @@ for(const [id,j] of Object.entries(state.jobs||{})){
 syncModExport();if(window.syncEntryBrowser)window.syncEntryBrowser();if(window.syncServerUI)window.syncServerUI();
 }catch(e){toast(window.t('toast.connection_failed','连接程序失败：{error}',{error:e.message}));}}
 function renderTaskLogs(){const j=modJob();$('logs').textContent=(j.kind==='translate'&&j.messages.length)?j.messages.join('\n'):window.t('task.no_task_log','当前暂无前台翻译任务。选择 Mod 并点击「开始 AI 翻译」后，此处将实时显示该 Mod 的翻译进度。');}
-$('save').onclick=async()=>{try{const c={api_format:'openai',provider:$('provider').value.trim(),config_name:$('config_name').value.trim(),base_url:$('base_url').value.trim(),model:$('model').value.trim(),batch_size:Number($('batch_size').value),concurrency:Number($('concurrency').value),steam_libraries:$('libraries').value.split('\n').map(v=>v.trim()).filter(Boolean)};if($('api_key').value.trim())c.api_key=$('api_key').value.trim();await api('config',c);$('api_key').value='';toast(window.t('settings.saved_toast','配置已保存到本机 JSON'));initialized=false;await refresh();}catch(e){toast(e.message);}};
+const providerDefaults={openai:'https://api.openai.com/v1',responses:'https://api.openai.com/v1',anthropic:'https://api.anthropic.com/v1'};
+for(const name of ['api_format','base_url','api_key']){
+  $(name).addEventListener('input',()=> $('available_models').replaceChildren());
+}
+$('api_format').onchange=()=>{
+  const url=$('base_url');
+  if(!url.value || Object.values(providerDefaults).includes(url.value.replace(/\/$/,''))){
+    url.value=providerDefaults[$('api_format').value];
+  }
+  $('api_key').value='';
+  $('model').value='';
+};
+$('read_models').onclick=async()=>{
+  const button=$('read_models');
+  const fields=['api_format','base_url','api_key'];
+  const values=fields.map(name=>$(name).value);
+  button.disabled=true;
+  try{
+    const {models}=await api('models',Object.fromEntries(fields.map((name,i)=>[name,values[i].trim()])));
+    if(fields.some((name,i)=>$(name).value!==values[i]))return;
+    $('available_models').replaceChildren(...models.map(name=>new Option(name,name)));
+    if(!models.length){toast(window.t('settings.models_empty','接口未返回模型，可手动填写'));return;}
+    if(!$('model').value)$('model').value=models[0];
+    $('model').focus();
+    toast(window.t('settings.models_loaded','已读取 {count} 个模型',{count:models.length}));
+  }catch(e){toast(e.message);}
+  finally{button.disabled=false;}
+};
+$('save').onclick=async()=>{try{const c={api_format:$('api_format').value,provider:$('provider').value.trim(),config_name:$('config_name').value.trim(),base_url:$('base_url').value.trim(),model:$('model').value.trim(),batch_size:Number($('batch_size').value),concurrency:Number($('concurrency').value),steam_libraries:$('libraries').value.split('\n').map(v=>v.trim()).filter(Boolean)};if($('api_key').value.trim())c.api_key=$('api_key').value.trim();await api('config',c);$('api_key').value='';toast(window.t('settings.saved_toast','配置已保存到本机 JSON'));initialized=false;await refresh();}catch(e){toast(e.message);}};
 $('switch_storage').onclick=async()=>{try{await api('config-storage',{mode:$('storage_mode').value});initialized=false;await refresh();toast(window.t('settings.storage_switched_toast','配置保存位置已切换，当前配置与接口列表已复制'));}catch(e){toast(e.message);}};
 $('switch_profile').onclick=async()=>{const name=$('profile_select').value;if(!name){toast(window.t('toast.select_profile_toast','请选择已保存的配置'));return;}try{await api('profile',{name});$('api_key').value='';initialized=false;await refresh();toast(window.t('settings.profile_switched_toast','已切换 API 配置：{name}',{name}));}catch(e){toast(e.message);}};
 $('aggregate_export').onchange=async()=>{const enabled=$('aggregate_export').checked;$('aggregate_export').disabled=true;try{await api('aggregate-config',{enabled});await refresh();toast(enabled?window.t('settings.auto_gen_on','自动生成已开启：每个 Mod 单独生成翻译补丁。'):window.t('settings.auto_gen_off','自动生成已关闭，已有翻译 Mod 保留。'));}catch(e){$('aggregate_export').checked=state.config.aggregate_export!==false;toast(e.message);}finally{$('aggregate_export').disabled=state.job.running;}};
@@ -784,7 +837,7 @@ $('scan_glossary_now').onclick=async()=>{
   $('glossary_dialog_status').textContent=ex==='ai_extract'||ap==='ai_approve'?window.t('glossary.status_ai_scanning','正在扫描并调用 AI 提取/审批术语（可能消耗较多 Token）…'):window.t('glossary.status_scanning_cloud','正在扫描英文词云…');
   try{
     const body={id:selected,extract_mode:ex,approval_mode:ap};
-    if(window.serverWorkshopLinks){body.api={base_url:$('base_url').value.trim(),model:$('model').value.trim(),api_key:$('api_key').value.trim(),batch_size:Number($('batch_size').value),concurrency:Number($('concurrency').value)};}
+    if(window.serverWorkshopLinks){body.api={api_format:$('api_format').value,base_url:$('base_url').value.trim(),model:$('model').value.trim(),api_key:$('api_key').value.trim(),batch_size:Number($('batch_size').value),concurrency:Number($('concurrency').value)};}
     const res=await api('glossary-scan',body);
     currentGlossaryTerms=res.terms||[];
     $('glossary_extract_mode').value=ex;$('glossary_approval_mode').value=ap;$('workflow_mode').value='glossary';

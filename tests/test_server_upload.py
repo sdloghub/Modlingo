@@ -98,6 +98,9 @@ class ServerTests(unittest.TestCase):
         # Reopen because a rejected request need not consume its body.
         connection.close()
         headers['X-App-Token'] = server.token
+        connection.request('POST', '/api/developer-mode', '{"enabled":true}', headers)
+        response = connection.getresponse()
+        self.assertEqual(response.status, 200, response.read())
         connection.request('POST', path, self.zip, headers)
         response = connection.getresponse()
         self.assertEqual(response.status, 200, response.read())

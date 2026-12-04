@@ -1,14 +1,15 @@
 /* Personal server controls; loaded only in --server-mode. */
 (() => {
   window.serverWorkshopLinks = true;
-  document.querySelector('h1').textContent = 'Paradox AI Translator';
+  document.querySelector('h1').textContent = 'ModLingo';
   const headerSub = document.querySelector('header .sub');
-  if (headerSub) headerSub.textContent = 'Your world, Your word! · 面向五款 Paradox 游戏的在线创意工坊汉化工作台：保留变量、颜色与格式标记，只在英文哈希仍然匹配时复用旧译文。';
+  if (headerSub) headerSub.textContent = '面向五款 Paradox 游戏的在线创意工坊汉化工作台：保留变量、颜色与格式标记，只在英文哈希仍然匹配时复用旧译文。';
   $('mode').className = '';
-  $('mode').innerHTML = '<a href="#" id="tutorial_help">不会使用？</a>';
+  $('mode').innerHTML = '<a href="#" id="tutorial_help" class="header-link">不会使用？查看教程</a>';
   $('tutorial_help').onclick = event => { event.preventDefault(); window.openWorkshopTutorial(); };
   $('open_tutorial').hidden = true;
-  document.querySelector('.workflow').hidden = true;
+  const workflow = document.querySelector('.workflow');
+  if (workflow) workflow.hidden = true;
   $('scan').hidden = true;
   // Shared refresh code still updates this node in server mode.
   if ($('storage')) $('storage').hidden = true;
@@ -17,25 +18,121 @@
   settings.querySelector('summary').textContent = '本次翻译 API';
   let field = settings.querySelector('[for="storage_mode"]');
   while (field) {
-    field.dataset.savedSetting = '1';
+    field.hidden = true;
     if (field === $('provider')) break;
     field = field.nextElementSibling;
   }
-  $('save').parentElement.dataset.savedSetting = '1';
-  $('save').textContent = '保存接口设置（不含密钥）';
-  $('save').nextElementSibling.textContent = '仅开发者可保存非密钥设置；API Key 不保存。';
   $('libraries').hidden = true;
   $('libraries').previousElementSibling.hidden = true;
-  $('api_key').previousElementSibling.textContent = 'API Key（仅用于本次翻译）';
-  $('api_key').placeholder = '每次翻译前填写，不保存';
-  const privacy = document.createElement('p');
-  privacy.className = 'notice';
-  privacy.textContent = '本站不会以任何形式保存用户 API Key，若不放心请使用一次性 API Key。密钥仅在本次翻译任务内存中临时使用，任务结束后清除，不写入配置、数据库、日志或浏览器存储。';
-  $('api_key').after(privacy);
-  const originalApi = api;
-  api = (path, body) => {
-    if (path === 'config' && body) { body = {...body}; delete body.api_key; }
-    return originalApi(path, body);
+  $('api_key').previousElementSibling.textContent = 'API Key';
+  const keyNote = document.createElement('div');
+  keyNote.className = 'sub';
+  keyNote.id = 'api_key_note';
+  keyNote.textContent = '本站不保存 API Key，只在本次请求中使用。建议使用临时或限额的 Key。';
+  $('api_key').after(keyNote);
+  $('api_key').placeholder = '填写密钥后读取模型或翻译';
+
+  const configFields = ['api_format', 'base_url', 'model', 'batch_size', 'concurrency'];
+  const readConfig = () => Object.fromEntries(configFields.map(name =>
+    [name, $(name).type === 'number' ? Number($(name).value) : $(name).value.trim()]));
+  const importButton = document.createElement('button');
+  importButton.type = 'button';
+  importButton.textContent = '导入配置';
+  const configFile = document.createElement('input');
+  configFile.type = 'file';
+  configFile.accept = '.json,application/json';
+  configFile.hidden = true;
+  $('save').before(importButton, configFile);
+  importButton.onclick = () => configFile.click();
+  configFile.onchange = async () => {
+    try {
+      const file = configFile.files[0];
+      if (!file) return;
+      if (file.size > 65536) throw new Error('配置文件过大');
+      const cfg = JSON.parse(await file.text());
+      const format = cfg.api_format ?? 'openai';
+      const url = new URL(cfg.base_url);
+      if (!Object.hasOwn(providerDefaults, format) || url.protocol !== 'https:' ||
+          url.username || url.password || url.search || url.hash ||
+          typeof cfg.model !== 'string' || !cfg.model.trim() || cfg.model.length > 120 ||
+          !Number.isInteger(cfg.batch_size) || cfg.batch_size < 1 || cfg.batch_size > 50 ||
+          !Number.isInteger(cfg.concurrency) || cfg.concurrency < 1 || cfg.concurrency > 10) {
+        throw new Error('配置文件包含无效的接口设置');
+      }
+      for (const name of configFields) $(name).value = name === 'api_format' ? format : cfg[name];
+      $('api_key').value = '';
+      $('available_models').replaceChildren();
+      toast('已导入配置，请填写本次 API Key');
+    } catch (error) { toast(error.message); }
+    finally { configFile.value = ''; }
+  };
+  $('save').textContent = '导出配置';
+  $('save').nextElementSibling.textContent = '配置文件不包含 API Key。';
+  $('save').onclick = () => {
+    const cfg = readConfig();
+    try {
+      const address = new URL(cfg.base_url);
+      if (address.protocol !== 'https:' || address.username || address.password || address.search || address.hash) throw new Error();
+    } catch {
+      toast('请填写不含账号和查询参数的 HTTPS 接口地址');
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], {type:'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'translator-api.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const developerControls = document.createElement('div');
+  developerControls.className = 'footer-tools';
+  developerControls.innerHTML = '<button type="button" id="dev_login_btn" class="footer-link">开发者登录</button><label id="developer_switch" hidden><input type="checkbox" id="developer_enabled"> 开发者模式</label>';
+  document.querySelector('main footer').append(developerControls);
+  const loginDialog = document.createElement('dialog');
+  loginDialog.innerHTML = '<form><h2>开发者登录</h2><label for="dev_user">用户名</label><input id="dev_user" autocomplete="username" required><label for="dev_password">密码</label><input id="dev_password" type="password" autocomplete="current-password" required><p id="dev_login_error" role="status"></p><div class="row"><button type="button" id="dev_login_cancel">取消</button><button type="submit">登录</button></div></form>';
+  document.body.appendChild(loginDialog);
+  $('dev_login_cancel').onclick = () => loginDialog.close();
+  loginDialog.onclose = () => { $('dev_password').value = ''; };
+  $('dev_login_btn').onclick = async () => {
+    try {
+      if (state?.dev_logged_in) {
+        await api('dev-logout', {});
+        selected = null;
+        await refresh();
+        renderMods();
+        renderSelection();
+      } else {
+        $('dev_login_error').textContent = '';
+        loginDialog.showModal();
+      }
+    } catch (error) { toast(error.message); }
+  };
+  loginDialog.querySelector('form').onsubmit = async event => {
+    event.preventDefault();
+    const submit = event.submitter;
+    if (submit) submit.disabled = true;
+    try {
+      await api('dev-login', {username:$('dev_user').value, password:$('dev_password').value});
+      loginDialog.close();
+      await refresh();
+    } catch (error) { $('dev_login_error').textContent = error.message; }
+    finally {
+      $('dev_password').value = '';
+      if (submit) submit.disabled = false;
+    }
+  };
+  $('developer_enabled').onchange = async event => {
+    const toggle = event.target;
+    toggle.disabled = true;
+    try {
+      await api('developer-mode', {enabled:toggle.checked});
+      selected = null;
+      await refresh();
+      renderMods();
+      renderSelection();
+    } catch (error) { toggle.checked = !!state?.config.developer_mode; toast(error.message); }
+    finally { toggle.disabled = false; }
   };
   if ($('memory_limit_note')) {
     $('memory_limit_note').textContent = '网页版已启用服务器内存上限保护（单次扫描上限 32 MB / 40,000 条，术语扫描上限 16 MB / 300 条）；也可点击「词云扫描 / 编辑术语表」使用内置浏览器端 JS/TS 引擎本地秒扫词云。';
@@ -47,8 +144,7 @@
     const wf = $('workflow_mode')?.value || 'fast';
     const ex = $('glossary_extract_mode')?.value || 'short_keys';
     const ap = $('glossary_approval_mode')?.value || 'manual';
-    const settings = {base_url:$('base_url').value.trim(), model:$('model').value.trim(),
-      api_key:$('api_key').value.trim(), batch_size:Number($('batch_size').value), concurrency:Number($('concurrency').value)};
+    const settings = useAI ? {...readConfig(), api_key:$('api_key').value.trim()} : {};
     if (useAI && !settings.api_key && (mod.counts?.untranslated > 0 || (wf === 'glossary' && (ex === 'ai_extract' || ap === 'ai_approve')))) {
       toast('请先在「本次翻译 API」填写自己的 API Key。'); return;
     }
@@ -117,7 +213,7 @@
   async function terminalAction(action, body = {}) {
     try {
       const result = await api('terminal-' + action, body);
-      if (state?.dev_logged_in) renderTerminal(result);
+      if (state?.config.developer_mode) renderTerminal(result);
     } catch (error) { $('terminal_status').textContent = error.message; }
   }
   $('terminal_connect').onclick = async () => { await terminalAction('connect'); $('terminal_input').focus(); };
@@ -133,7 +229,7 @@
     if (event.ctrlKey && event.key.toLowerCase() === 'c') { event.preventDefault(); terminalAction('input', {input:'\x03'}); }
   };
   async function terminalUpdate() {
-    if (!state?.dev_logged_in || terminalPanel.hidden || terminalPolling || document.hidden) return;
+    if (!state?.config.developer_mode || terminalPanel.hidden || terminalPolling || document.hidden) return;
     terminalPolling = true;
     try { await terminalAction('status'); } finally { terminalPolling = false; }
   }
@@ -141,7 +237,10 @@
 
   window.syncServerUI = () => {
     if (!state) return;
-    const developer = !!state.dev_logged_in;
+    const developer = !!state.config.developer_mode;
+    $('developer_switch').hidden = !state.dev_logged_in;
+    $('developer_enabled').checked = developer;
+    $('developer_exports').hidden = true;
     $('open_upload_mod').hidden = !developer;
     if (!developer && $('upload_mod_dialog').open) $('upload_mod_dialog').close();
     const currentMod = state.mods.find(mod => mod.id === selected);
@@ -153,9 +252,7 @@
     if (!developer) {
       renderTerminal({connected:false, output:'', ip:'—', region:'—'});
     }
-    settings.querySelectorAll('[data-saved-setting]').forEach(el => el.hidden = !developer);
-    $('dev_login_btn').textContent = developer ? '开发者已登录 · 退出' : '开发者登录';
-    $('api_key').placeholder = '每次翻译前填写，不保存';
+    $('dev_login_btn').textContent = state.dev_logged_in ? '开发者已登录 · 退出' : '开发者登录';
     const job = state.jobs?.[selected];
     $('share_translation').disabled = !job || job.running || job.kind !== 'translate' || !!job.error || !job.result;
     const key = selected + ':' + job?.result?.version_id;
@@ -178,8 +275,7 @@
   $('search').setAttribute('aria-label', 'Steam 创意工坊链接');
   $('search').oninput = null;
   const lookupRow = document.createElement('div');
-  lookupRow.className = 'lookup-actions';
-  lookupRow.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:12px;margin-bottom:4px;flex-wrap:wrap';
+  lookupRow.className = 'lookup-field';
   const lookupButton = document.createElement('button');
   lookupButton.textContent = '查询 Mod';
   lookupButton.type = 'button';
@@ -189,12 +285,15 @@
   downloadButton.className = 'scan-action';
   downloadButton.textContent = '请求下载';
   downloadButton.hidden = true;
-  lookupRow.append(lookupButton, downloadButton);
-  $('search').after(lookupRow);
+  $('search').before(lookupRow);
+  lookupRow.append($('search'), lookupButton, downloadButton);
   const linkStatus = document.createElement('p');
-  linkStatus.className = 'sub';
-  linkStatus.style.margin = '6px 0 4px';
+  linkStatus.className = 'sub link-status';
   linkStatus.setAttribute('role', 'status');
+  const setLinkStatus = (message, kind = '') => {
+    linkStatus.textContent = message;
+    if (kind) linkStatus.dataset.state = kind; else delete linkStatus.dataset.state;
+  };
   lookupRow.after(linkStatus);
   let checkedLink = '', pending = false;
   async function choose(id) {
@@ -209,22 +308,23 @@
     lookupButton.disabled = true;
     downloadButton.hidden = true;
     const link = $('search').value.trim();
-    linkStatus.textContent = '正在查询 Steam…';
+    if (!link) { setLinkStatus('请先粘贴 Steam 创意工坊 Mod 链接。', 'error'); lookupButton.disabled = false; $('search').focus(); return; }
+    setLinkStatus('正在查询 Steam…', 'busy');
     try {
       const item = await api('workshop-lookup', {link});
-      if ($('search').value.trim() !== link) { linkStatus.textContent = '链接已改变，请重新查询。'; return; }
+      if ($('search').value.trim() !== link) { setLinkStatus('链接已改变，请重新查询。'); return; }
       checkedLink = link;
-      linkStatus.textContent = item.title + (item.downloaded ? ' · 已在服务器，已选中。' : ' · 尚未下载，可请求下载。');
+      setLinkStatus(item.title + (item.downloaded ? ' · 已在服务器，已选中。' : ' · 尚未下载，可请求下载。'));
       downloadButton.hidden = item.downloaded;
       if (item.downloaded) await choose(item.id);
-    } catch (e) { linkStatus.textContent = e.message; }
+    } catch (e) { setLinkStatus(e.message, 'error'); }
     finally { lookupButton.disabled = false; }
   };
   $('search').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); lookupButton.click(); } };
   downloadButton.onclick = async () => {
     if (pending || !checkedLink) return;
     pending = true; downloadButton.disabled = true; lookupButton.disabled = true;
-    linkStatus.textContent = '正在下载，完成后自动清理其他文件；请稍候…';
+    setLinkStatus('正在下载，完成后自动清理其他文件；请稍候…', 'busy');
     try {
       const result = await api('workshop-download', {link: checkedLink});
       if (result.job_id) {
@@ -233,14 +333,14 @@
           const current = await api('state');
           const job = current.jobs?.__global__;
           if (!job || job.id !== result.job_id) throw Error('下载任务状态已改变，请重新查询链接。');
-          linkStatus.textContent = job.messages?.at(-1) || '正在连接 Steam 并下载…';
+          setLinkStatus(job.messages?.at(-1) || '正在连接 Steam 并下载…', 'busy');
           if (!job.running) { if (job.error) throw Error(job.error); break; }
         }
       }
       await choose(result.id);
       downloadButton.hidden = true;
-      linkStatus.textContent = 'Mod 已就绪。点击「扫描此 Mod」，配置自己的 API 后开始翻译。';
-    } catch (e) { linkStatus.textContent = e.message; }
+      setLinkStatus('Mod 已就绪。点击「扫描此 Mod」，配置自己的 API 后开始翻译。');
+    } catch (e) { setLinkStatus(e.message, 'error'); }
     finally { pending = false; downloadButton.disabled = false; lookupButton.disabled = false; }
   };
 
@@ -384,7 +484,7 @@
   $('import_btn').onclick = () => {
     if (!selected) { toast('请先在左侧选择一个 Mod'); return; }
     importTarget = selected;
-    $('saved_import_controls').hidden = !state.dev_logged_in;
+    $('saved_import_controls').hidden = !state.config.developer_mode;
     $('saved_import_select').innerHTML = '<option value="">选择已保存文件</option>' + (state.saved_imports || []).map(upload => `<option value="${escapeText(upload.id)}">${escapeText(upload.filename)} · ${escapeText(upload.created_at)}</option>`).join('');
     $('upload_import_status').textContent = '';
     $('upload_import_file').value = '';
@@ -396,7 +496,7 @@
     if (!selected) { toast('请先在左侧选择一个 Mod'); return; }
     const file = $('upload_import_file').files[0];
     const folderFiles = Array.from($('upload_import_folder').files);
-    const savedId = state.dev_logged_in ? $('saved_import_select').value : '';
+    const savedId = state.config.developer_mode ? $('saved_import_select').value : '';
     if (!file && !folderFiles.length && !savedId) { $('upload_import_status').textContent = '请选择要导入的文件或文件夹'; return; }
     if (file && file.size > 32 * 1024 * 1024) { $('upload_import_status').textContent = '文件最大为 32 MB'; return; }
     $('confirm_upload_import').disabled = true;

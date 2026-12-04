@@ -30,6 +30,28 @@ def reply(text):
     return types.SimpleNamespace(choices=[types.SimpleNamespace(message=types.SimpleNamespace(content=text))])
 
 class TranslationTests(unittest.TestCase):
+    def test_native_api_formats_keep_instructions_and_extract_text(self):
+        messages = [{'role': 'system', 'content': 'Keep markers'},
+                    {'role': 'user', 'content': 'Translate this'}]
+        cases = [
+            ('anthropic', 'messages', {'content': [{'type': 'text', 'text': '结果'}]}),
+            ('responses', 'responses', {'output': [{'type': 'message', 'content': [
+                {'type': 'output_text', 'text': '结果'}]}]}),
+        ]
+        for api_format, endpoint, response in cases:
+            with self.subTest(api_format=api_format), patch.object(request, 'provider_json', return_value=response) as send:
+                complete = request.text_completion({'api_format': api_format})
+                self.assertEqual(complete('test-model', messages), '结果')
+                self.assertEqual(send.call_args.args[1], endpoint)
+                body = send.call_args.args[2]
+                if api_format == 'anthropic':
+                    self.assertEqual(body['system'], 'Keep markers')
+                    self.assertEqual(body['messages'], messages[1:])
+                    self.assertGreater(body['max_tokens'], 0)
+                else:
+                    self.assertEqual(body['input'], messages)
+                    self.assertFalse(body['store'])
+
     def call(self, texts, responses):
         client = Mock()
         client.chat.completions.create.side_effect = responses

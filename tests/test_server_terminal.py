@@ -63,6 +63,10 @@ class TerminalTests(unittest.TestCase):
                 for action in ('status', 'connect', 'input', 'disconnect'):
                     self.assertEqual(call('terminal-' + action)[0], 403)
                 server.sessions.update({'one':time.time()+60, 'two':time.time()+60})
+                for session in ('one', 'two'):
+                    cookie = 'translator_session=' + session
+                    self.assertEqual(call('terminal-status', cookie=cookie)[0], 403)
+                    self.assertEqual(call('developer-mode', {'enabled': True}, cookie)[0], 200)
                 self.assertEqual(call('terminal-connect', cookie='translator_session=one', token=False)[0], 403)
                 self.assertEqual(call('terminal-connect', cookie='translator_session=one')[0], 200)
                 self.assertFalse(call('terminal-status', cookie='translator_session=two')[1]['connected'])

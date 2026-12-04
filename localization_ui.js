@@ -151,6 +151,8 @@
         'ja': '翻訳先：日本語。ゲームの日本語対応を確認してください。'
       };
       hint.textContent = window.t('hint.' + language, fallbackMap[language] || `目标语言：${language}`);
+      // The default Simplified Chinese target needs no extra hint in the header.
+      hint.hidden = language === 'zh-CN' || !hint.textContent;
     }
   }
   updateHint();

@@ -1,6 +1,7 @@
 import http.client
 import json
 import os
+import socket
 from pathlib import Path
 import tempfile
 import threading
@@ -119,6 +120,11 @@ class GuestPrivacyTests(unittest.TestCase):
         cookie = response.getheader('Set-Cookie').split(';')[0]
         response.read()
         conn.close()
+        status, _, state = self.call('/api/state', cookie=cookie)
+        self.assertEqual(status, 200)
+        self.assertTrue(json.loads(state)['dev_logged_in'])
+        self.assertFalse(json.loads(state)['config']['developer_mode'])
+        self.assertEqual(self.call('/api/developer-mode', {'enabled': True}, cookie)[0], 200)
         return cookie
 
     def test_developer_upload_is_saved_even_unmatched_and_reusable_privately(self):
@@ -223,6 +229,26 @@ class GuestPrivacyTests(unittest.TestCase):
         handler.server = server
         self.assertTrue(handler.verify_dev_credentials('translator', 'paradox'))
         self.assertFalse(handler.verify_dev_credentials('translator', 'wrong'))
+
+    def test_web_configuration_is_not_persisted_and_model_listing_uses_transient_key(self):
+        cookie, guest = self.guest()
+        self.assertEqual(self.call('/api/developer-mode', {'enabled': True}, cookie)[0], 403)
+        admin = self.developer_cookie()
+        self.assertEqual(self.call('/api/config', {'base_url': 'https://example.com/v1'}, admin)[0], 403)
+        body = {'api_format': 'anthropic', 'base_url': 'https://api.anthropic.com/v1', 'api_key': 'unit-' + 'test-value'}
+        addresses = [(None, None, None, None, ('1.1.1.1', 443))]
+        resolve = socket.getaddrinfo
+        with patch('server_sessions.socket.getaddrinfo', side_effect=lambda host, *a, **kw:
+                   addresses if host == 'api.anthropic.com' else resolve(host, *a, **kw)), \
+                patch('request.list_models', return_value=['model-id']) as models:
+            status, _, result = self.call('/api/models', body, cookie)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(result), {'models': ['model-id']})
+        self.assertEqual(models.call_args.args[0]['api_format'], 'anthropic')
+        self.assertEqual(models.call_args.args[0]['api_key'], body['api_key'])
+        self.assertEqual(guest.config()['api_key'], '')
+        self.assertEqual(self.call('/api/developer-mode', {'enabled': False}, admin)[0], 200)
+        self.assertEqual(self.call('/api/terminal-status', {}, admin)[0], 403)
 
     def test_guest_workspaces_are_isolated_and_config_save_is_admin_only(self):
         cookie1, first = self.guest()

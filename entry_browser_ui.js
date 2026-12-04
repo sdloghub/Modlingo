@@ -6,8 +6,11 @@
     untranslated: t('entry.filter_untranslated', '待翻译'),
     cached: t('entry.filter_cached', '已缓存'),
     format_error: t('entry.filter_format_error', '格式错误'),
-    needs_update: t('entry.filter_needs_update', '需更新')
+    needs_update: t('entry.filter_needs_update', '需更新'),
+    ai_failed: t('entry.filter_ai_failed', 'AI 失败')
   });
+  // AI failures are detected from recorded job results, so they are not a manual label.
+  const getManualLabels = () => Object.fromEntries(Object.entries(getLabels()).filter(([value]) => value !== 'ai_failed'));
   const view = {id:null, data:null, status:'all', query:'', page:1, request:0, loading:false, saving:false};
   let searchTimer;
   const drafts = new Map();
@@ -68,7 +71,7 @@
           <label class="entry-status-label" for="mark-${row.entry_id}">${t('entry.manual_mark_label', '手动标注')}</label>
           <select id="mark-${row.entry_id}" data-entry-mark="${row.entry_id}" ${busy || view.loading ? 'disabled' : ''}>
             <option value="" ${!row.manual_status ? 'selected' : ''}>${t('entry.mark_auto_follow', '跟随自动检测')}</option>
-            ${Object.entries(labels).map(([value,label])=>`<option value="${value}" ${row.manual_status === value ? 'selected' : ''}>${label}</option>`).join('')}
+            ${Object.entries(getManualLabels()).map(([value,label])=>`<option value="${value}" ${row.manual_status === value ? 'selected' : ''}>${label}</option>`).join('')}
           </select></td>
       </tr>`).join('');
     document.querySelectorAll('[data-key-save]').forEach(button=>button.onclick=async()=>{
@@ -203,6 +206,11 @@
     summary.setAttribute('aria-disabled', String(!enabled));
     summary.tabIndex = enabled ? 0 : -1;
     if (!enabled) $('entry_browser').open = false;
+    const hint = $('entry_summary_hint');
+    if (hint && (enabled || hint.dataset.state !== 'error')) {
+      delete hint.dataset.state;
+      hint.textContent = enabled ? t('entry.summary_hint_ready', '点击展开：查看键值、排查报错或直接修改原文件行') : t('entry.summary_hint_locked', '选择 Mod 后展开：查看键值、排查报错或直接修改原文件行');
+    }
     let shouldReload = false;
     if (pendingEdit && modJob(pendingEdit.id).kind === 'edit-entry' && !modJob(pendingEdit.id).running) {
       const finished = pendingEdit; const job=modJob(finished.id); pendingEdit = null;
@@ -247,9 +255,14 @@
       document.querySelectorAll('[data-key-edit], [data-key-save], [data-entry-mark], [data-entry-edit], [data-entry-save], [data-entry-reset], [data-chinese-edit], [data-chinese-save], [data-chinese-reset]').forEach(control => control.disabled = !!modBusy(view.id) || view.loading || view.saving);
     }
   };
-  render();
+  // Wait for the language catalog so the first render uses the selected language.
+  (window.i18nReady || Promise.resolve()).then(render, render);
   $('entry_browser').querySelector('summary').addEventListener('click', event => {
-    if (!state?.mods.some(mod => mod.id === selected)) event.preventDefault();
+    if (!state?.mods.some(mod => mod.id === selected)) {
+      event.preventDefault();
+      const hint = $('entry_summary_hint');
+      if (hint) { hint.textContent = t('entry.summary_hint_select', '请先在左侧选择一个 Mod'); hint.dataset.state = 'error'; }
+    }
   });
   window.syncEntryBrowser();
 })();

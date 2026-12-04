@@ -369,13 +369,7 @@ def extract_chinese_repeats_from_yml(
     # Call AI to refine repeated Chinese segments & pair with English source terms
     if log:
         log('正在调用 AI 从导入的纯 YML 译文中提取高频中文术语表（消耗额外 Token）…')
-    request.load_sdk()
-    client = request.OpenAI(
-        api_key=config['api_key'],
-        base_url=config.get('base_url', 'https://api.deepseek.com'),
-        timeout=60,
-        max_retries=1,
-    )
+    complete = request.text_completion(config, timeout=60, max_retries=1)
     sample_items = []
     for zh, cnt in repeated[:80]:
         en_cand = zh_to_en.get(zh, Counter()).most_common(1)
@@ -387,15 +381,14 @@ def extract_chinese_repeats_from_yml(
         '仅返回 JSON 数组，每项格式为 {"term": "英文术语(若无英文则填中文词本身)", "translation": "中文标准译名", "count": 出现次数, "note": "AI 提取自纯 YML"}。'
     )
     try:
-        response = client.chat.completions.create(
+        content = complete(
             model=config.get('model', 'deepseek-chat'),
             messages=[
                 {'role': 'system', 'content': prompt},
                 {'role': 'user', 'content': json.dumps(sample_items, ensure_ascii=False)},
             ],
         )
-        content = response.choices[0].message.content or '[]'
-        parsed = _parse_ai_json_list(content)
+        parsed = _parse_ai_json_list(content or '[]')
         results = []
         for item in parsed:
             term = str(item.get('term', '')).strip()
@@ -493,13 +486,7 @@ def ai_extract_and_approve_glossary(
             raise ValueError('使用 AI 提取或 AI 自动审批术语表前，请先配置有效的 API Key')
         return candidates
 
-    request.load_sdk()
-    client = request.OpenAI(
-        api_key=api_key,
-        base_url=config.get('base_url', 'https://api.deepseek.com'),
-        timeout=90,
-        max_retries=1,
-    )
+    complete = request.text_completion(config, timeout=90, max_retries=1)
     model = config.get('model', 'deepseek-chat')
     lang_label = {'zh-CN': '简体中文', 'zh-TW': '繁體中文', 'ru': '俄语 (Русский)', 'ko': '韩语 (한국어)', 'ja': '日语 (日本語)'}.get(target_language, '简体中文')
 
@@ -525,14 +512,14 @@ def ai_extract_and_approve_glossary(
         '请仅输出 JSON 数组，格式为：[{"term": "English Term", "translation": "目标语言译名", "count": 出现次数, "note": "简短说明"}]。'
     )
     try:
-        response = client.chat.completions.create(
+        content = complete(
             model=model,
             messages=[
                 {'role': 'system', 'content': system_prompt},
                 {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)},
             ],
         )
-        parsed = _parse_ai_json_list(response.choices[0].message.content or '[]')
+        parsed = _parse_ai_json_list(content or '[]')
         if parsed:
             merged: Dict[str, Dict] = {}
             for item in parsed:
