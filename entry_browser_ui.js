@@ -255,7 +255,8 @@
       document.querySelectorAll('[data-key-edit], [data-key-save], [data-entry-mark], [data-entry-edit], [data-entry-save], [data-entry-reset], [data-chinese-edit], [data-chinese-save], [data-chinese-reset]').forEach(control => control.disabled = !!modBusy(view.id) || view.loading || view.saving);
     }
   };
-  render();
+  // Wait for the language catalog so the first render uses the selected language.
+  (window.i18nReady || Promise.resolve()).then(render, render);
   $('entry_browser').querySelector('summary').addEventListener('click', event => {
     if (!state?.mods.some(mod => mod.id === selected)) {
       event.preventDefault();
