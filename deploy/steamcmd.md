@@ -1,6 +1,6 @@
 # SteamCMD 群星匿名下载实验
 
-2026-10-21 在 `translator-server` 实测成功。未使用 Steam 账号或密码。
+2026-10-21 在 `translator-server` 实测成功（该实例现通过 SSH 别名 `wecom-server` 访问）。未使用 Steam 账号或密码。
 
 - 游戏：Stellaris，AppID `281990`
 - 原模组：`[4.5+] Stellaris Ascended`，Workshop ID `3393552523`
