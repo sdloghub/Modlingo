@@ -26,7 +26,7 @@ import webbrowser
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-APP_VERSION = '2026.12.04-failures.1'
+APP_VERSION = '2026.12.04-i18n.1'
 
 
 def program_directory():
