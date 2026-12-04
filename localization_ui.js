@@ -83,6 +83,13 @@
         const trans = window.t(k, null);
         if (trans) {
           node.textContent = trans;
+          // A data-i18n label may sit next to an untranslated aria-label/placeholder.
+          for (const name of ['title', 'placeholder', 'aria-label']) {
+            const value = node.getAttribute(name);
+            if (!value) continue;
+            const rendered = text(value);
+            if (rendered !== value) node.setAttribute(name, rendered);
+          }
           return;
         }
       }
@@ -183,6 +190,8 @@
     };
   }
 
+  // Panels and dialogs that build their markup in JS can ask for a re-translation.
+  window.workshopRetranslate = root => { try { translateNode(root || document.documentElement); } catch (_) {} };
   window.i18nReady = originalFetch('/ui_languages.json').then(response => {
     if (!response.ok) throw Error('Language catalog unavailable');
     return response.json();

@@ -105,6 +105,7 @@
       } else {
         $('dev_login_error').textContent = '';
         loginDialog.showModal();
+        if (window.workshopRetranslate) window.workshopRetranslate(loginDialog);
       }
     } catch (error) { toast(error.message); }
   };
@@ -174,6 +175,7 @@
     $('share_error').textContent = ''; $('share_accept').textContent = '愿意共享';
     $('share_model').textContent = '翻译模型：' + (job.result.model || '未知模型');
     shareDialog.showModal();
+    if (window.workshopRetranslate) window.workshopRetranslate(shareDialog);
   }
   $('share_cancel').onclick = () => shareDialog.close();
   $('share_accept').onclick = async () => {
@@ -192,7 +194,7 @@
   const terminalPanel = document.createElement('section');
   terminalPanel.className = 'card wide';
   terminalPanel.hidden = true;
-  terminalPanel.innerHTML = `<h2>开发者 · 服务器终端</h2><p class="sub"><span>服务器 IP</span>：<span id="terminal_ip">—</span> · <span>服务器地区</span>：<span id="terminal_region">—</span></p><p class="sub">使用当前开发者登录连接服务器，以网站服务用户执行命令；每次连接最长 15 分钟。支持命令行输入及 Ctrl+C，不支持全屏编辑器。</p><div class="row"><button id="terminal_connect" type="button">连接终端</button><button id="terminal_disconnect" type="button" disabled>断开连接</button><button id="terminal_interrupt" type="button" disabled>中断命令</button><span id="terminal_status" role="status">未连接</span></div><pre id="terminal_output" tabindex="0" aria-label="服务器终端输出" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#17191d;color:#e6e6e6;padding:16px;min-height:180px;max-height:480px;overflow:auto;font:13px/1.6 monospace"></pre><form id="terminal_form"><label for="terminal_input">终端输入</label><div class="row"><input id="terminal_input" class="grow" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8191" placeholder="输入命令后按 Enter" disabled><button id="terminal_send" type="submit" disabled>发送</button></div></form>`;
+  terminalPanel.innerHTML = `<h2>开发者 · 服务器终端</h2><p class="sub"><span>服务器 IP</span>：<span id="terminal_ip">—</span> · <span>服务器地区</span>：<span id="terminal_region">—</span></p><p class="sub">使用当前开发者登录连接服务器，以网站服务用户执行命令；每次连接最长 15 分钟。支持命令行输入及 Ctrl+C，不支持全屏编辑器。</p><div class="row"><button id="terminal_connect" type="button">连接终端</button><button id="terminal_disconnect" type="button" disabled>断开连接</button><button id="terminal_interrupt" type="button" disabled>中断命令</button><span id="terminal_status" role="status">未连接</span></div><pre id="terminal_output" tabindex="0" aria-label="Server terminal output" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#17191d;color:#e6e6e6;padding:16px;min-height:180px;max-height:480px;overflow:auto;font:13px/1.6 monospace"></pre><form id="terminal_form"><label for="terminal_input">终端输入</label><div class="row"><input id="terminal_input" class="grow" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8191" placeholder="输入命令后按 Enter" disabled><button id="terminal_send" type="submit" disabled>发送</button></div></form>`;
   document.querySelector('main footer').before(terminalPanel);
   let terminalPolling = false;
   function renderTerminal(result) {
@@ -394,6 +396,7 @@
   triggerBtn.onclick = () => {
     $('upload_status').textContent = '';
     dialog.showModal();
+    if (window.workshopRetranslate) window.workshopRetranslate(dialog);
   };
   $('close_upload_mod').onclick = () => dialog.close();
   $('cancel_upload_mod').onclick = () => dialog.close();
@@ -490,6 +493,7 @@
     $('upload_import_file').value = '';
     $('upload_import_folder').value = '';
     importDialog.showModal();
+    if (window.workshopRetranslate) window.workshopRetranslate(importDialog);
   };
 
   $('confirm_upload_import').onclick = async () => {
