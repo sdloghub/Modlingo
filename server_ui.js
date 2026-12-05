@@ -30,7 +30,7 @@
   keyNote.id = 'api_key_note';
   keyNote.textContent = '本站不保存 API Key，只在本次请求中使用。建议使用临时或限额的 Key。';
   $('api_key').after(keyNote);
-  $('api_key').placeholder = '填写密钥后读取模型或翻译';
+  $('api_key').placeholder = window.t('settings.api_key_ph_empty', '填写密钥后读取模型或翻译');
 
   const configFields = ['api_format', 'base_url', 'model', 'batch_size', 'concurrency'];
   const readConfig = () => Object.fromEntries(configFields.map(name =>
